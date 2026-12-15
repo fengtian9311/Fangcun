@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方寸 · 工作看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242e40;background:#fafbfc;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;border-radius:8px}button:hover{background:#1423440c}svg{width:16px;height:16px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}header,nav,.row,article,.meta,footer{display:flex;align-items:center;gap:12px}header{height:62px;background:white;border-bottom:1px solid #e8ebef;padding:0 3%;font-size:18px;font-weight:700}.logo{display:grid;grid-template-columns:auto auto;gap:3px}.logo i{width:11px;height:11px;border-radius:3px;background:#364364}.logo i:first-child{background:#dc867c}.logo i:last-child{background:#75aa99}small,.meta,footer{color:#727e91;font-size:12px;font-weight:400}.push{margin-left:auto}main{width:94%;margin:auto;max-width:1560px}nav{height:88px}h1{font-size:23px;margin-right:12px}nav button,.primary,footer button{padding:9px 15px;font-weight:500}.tabs{background:#edf0f4;padding:3px;border-radius:10px;color:#687488}.active{background:white!important;box-shadow:0 1px 4px #18254218;color:#23314e}.primary{background:#33466b;color:white}.primary:hover{background:#455c86}.search{background:white;border:1px solid #e1e5eb;padding:9px 12px;border-radius:9px;color:#8090a4}.search input{outline:none;width:145px;margin-left:7px;color:#263450}#board{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-template-rows:repeat(2,max(250px,calc((100dvh - 215px)/2)))}section{background:var(--bg);border-radius:16px;padding:0 15px 12px;display:flex;flex-direction:column;min-width:0}section.over{outline:2px dashed var(--c)}.heading{height:58px;flex:none;padding:0 5px;font-size:16px;font-weight:600}.heading b{color:var(--c);font-size:12px;background:white;padding:2px 7px;border-radius:6px}.dot{width:10px;height:10px;border-radius:4px;background:var(--c)}.heading button{color:var(--c);padding:7px}.heading svg{width:20px;height:20px}.list{overflow:auto;scrollbar-width:thin;flex:1}article{background:white;border-radius:11px;padding:14px 15px;margin-bottom:9px;box-shadow:0 2px 4px #253c5707;border:1px solid #253c5708;cursor:pointer}article:hover{border-color:var(--c)}.check{width:18px;height:18px;border:1.5px solid #b6c0ce;border-radius:6px;flex:none;padding:0}.check:hover,.done{background:var(--c,#719988);color:white;border-color:transparent}.title{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meta{gap:13px;flex:none}.meta span{white-space:nowrap}.meta svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.tag{background:#f1f3f7;color:#566580;padding:3px 8px;border-radius:6px;max-width:105px;overflow:hidden;text-overflow:ellipsis}.today{color:#b35d50}.empty{text-align:center;padding-top:42px;color:#81909e}footer{height:48px}dialog{border:none;border-radius:18px;color:inherit;padding:26px;width:min(460px,95vw);box-shadow:0 14px 64px #172b4929}dialog::backdrop{background:#13234442}form{display:grid;gap:14px}form input:not([type=checkbox]),select,textarea{padding:9px;border:1px solid #dbe1e9;border-radius:7px;width:100%;background:white}label{display:grid;gap:6px;color:#59667a;font-size:13px;flex:1;min-width:0}textarea{resize:vertical}form strong{font-size:18px}form button{padding:7px 10px}#subs .row{margin:6px 0}input:checked+input{text-decoration:line-through;color:#929ba5}#remove{color:#ad5146}
+@media(max-width:1100px){article{flex-wrap:wrap;gap:8px}.meta{width:100%;margin-left:26px}.title{max-width:88%}}
+@media(max-width:760px){#board{grid-template-columns:1fr;grid-template-rows:auto}section{min-height:165px}nav{flex-wrap:wrap;height:auto;padding:16px 0;gap:6px}h1{display:none}.search{order:5;width:100%}.search input{width:80%}.primary{margin-left:auto}header small:first-of-type{display:none}}
+
+header{height:42px;font-size:16px;padding:0 18px}.logo i{width:9px;height:9px}main{width:calc(100% - 32px);max-width:none}nav{height:54px;gap:9px}h1{font-size:18px;margin:0 8px 0 0}nav button,.primary{padding:6px 12px}.search{padding:6px 10px}.search input{width:175px}.tabs{padding:2px}footer{height:30px}
+#board{gap:10px;grid-template-rows:repeat(2,max(190px,calc((100dvh - 136px)/2)))}
+section{padding:0 8px 8px;border-radius:10px}.heading{height:36px;font-size:14px;gap:8px}.heading b{padding:1px 6px}.heading button{padding:4px}.dot{width:8px;height:8px;border-radius:3px}
+article{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:0 8px;padding:5px 9px;margin-bottom:3px;border-radius:6px;box-shadow:none;font-size:13px;min-height:33px}
+.title{max-width:none;line-height:21px}.meta{width:auto;margin:0;gap:9px;font-size:12px}.tag{padding:1px 6px;max-width:80px}.check{width:16px;height:16px;border-radius:5px;display:grid;place-items:center}.check svg,.mini svg{width:13px;height:13px;stroke-width:2.6}
+.children{grid-column:2/-1;margin:2px 0 0 6px;border-left:1px solid #dfe4ec;padding-left:8px}
+.child{display:flex;align-items:flex-start;width:100%;gap:7px;padding:2px 5px;text-align:left;color:#495970;line-height:19px;font-size:12.5px;border-radius:4px;overflow-wrap:anywhere}
+.mini{width:14px;height:14px;border:1px solid #b9c3cf;border-radius:4px;flex:none;margin-top:3px;display:grid;place-items:center}
+.checked .mini{background:#879b94;border-color:transparent;color:white}.checked span:last-child{color:#85918f;text-decoration:line-through}
+@media(max-width:960px){.meta svg{display:none}.meta{gap:5px}.tag{max-width:54px}}
+@media(max-width:760px){nav{height:auto;padding:8px 0}#board{grid-template-rows:auto}main{width:calc(100% - 16px)}section{min-height:110px}.search input{width:85%}}
+@media(max-width:440px){.meta{grid-column:2/-1}.title{grid-column:2/-1}}
+
+.timer{font-variant-numeric:tabular-nums;color:#436477;font-weight:500}
+.timer.soon{color:#a66617}.timer.late{color:#b43f37}
+@media(min-width:761px) and (max-width:1270px),(max-width:510px){article.timed .meta{grid-column:2/-1;flex-wrap:wrap}article.timed .title{grid-column:2/-1}}
+
+.week{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.week button{padding:5px 8px;color:#53617a;font-size:13px}
+.week strong{white-space:normal;font-size:14px;font-variant-numeric:tabular-nums;text-align:center;padding:0 3px}
+#prev,#next{font:22px/20px Arial;width:28px;padding:4px}
+#today{border:1px solid #dae1eb}
+.week .selected{background:#e6ecf6;color:#304975;font-weight:600}
+#backlog{color:#ad5146}#backlog.selected{background:#f9e9e6}
+nav .tabs{white-space:nowrap}
+@media(min-width:761px) and (max-width:1530px){
+nav{height:88px;flex-wrap:wrap;gap:4px;padding:5px 0}
+.week{width:100%}#board{grid-template-rows:repeat(2,max(190px,calc((100dvh - 170px)/2)))}
+}
+@media(max-width:760px){.week{width:100%;flex-wrap:wrap}nav .tabs button{padding:6px 9px}}
+
+
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(202px,16.5vw,254px);column-gap:12px}
+nav,#board,footer{grid-column:1;min-width:0}
+#report{grid-column:2;grid-row:1/4;align-self:start;height:calc(100dvh - 64px);margin-top:11px;overflow:auto;scrollbar-width:thin;background:white;border:1px solid #e2e7ee;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#report>*{flex:none}
+#report h2{font-size:16px;margin:0}
+#report .row{gap:4px;flex-wrap:wrap}
+#stats{font-size:12px;background:#edf3fa;color:#344c70;padding:9px 10px;border-radius:8px}
+#stats b{font-size:17px}
+#stats progress{display:block;width:100%;height:6px;margin:5px 0 8px;accent-color:#5e927e}
+#reportList{display:grid;gap:7px}
+#reportList section{padding:7px 9px;min-height:0;background:#f3f5f9;max-height:125px;overflow:auto;scrollbar-width:thin;line-height:1.6;overflow-wrap:anywhere;font-size:12px;border-radius:7px}
+#reportList section:first-child{background:#eef6f2;color:#345e52}
+#reportList ul{padding-left:15px;margin:4px 0 0}
+#report #results{height:100%;resize:none;min-height:88px}#report label{flex:1 0 112px;grid-template-rows:auto 1fr;gap:5px;font-weight:600;color:#39485f}
+#report textarea{font:400 12px/1.55 "Microsoft YaHei UI",sans-serif;border:1px solid #dce3ec;border-radius:6px;padding:6px;width:100%;min-height:52px;outline-color:#879cb9}
+#report textarea::placeholder{color:#8993a3}
+#report .row:last-child{margin-top:auto}
+#draft{font-size:11px}
+#copyReport{width:100%;font-size:13px;padding:7px}
+@media(max-width:1150px){.meta svg{display:none}.meta{gap:5px}.tag{max-width:55px}}
+@media(min-width:761px) and (max-width:900px){nav .search input{width:115px}.week{gap:1px}.week button{padding:4px}.week strong{font-size:12px}}
+@media(max-width:760px){main{display:block}#report{height:auto;margin-bottom:16px}}
+</style>
+<header><div class="logo"><i></i><i></i><i></i><i></i></div>方寸 <small>｜　工作任务</small><small class="push" id="date"></small></header>
+<main><nav><div class="week"><button id="prev" aria-label="上一周" title="上一周">‹</button><strong id="range"></strong><button id="next" aria-label="下一周" title="下一周">›</button><button id="today">本周</button><button id="unscheduled"></button><button id="backlog" title="查看本周以前到期且未完成的任务"></button></div><div class="tabs"><button id="todo">待处理</button><button id="finished">已完成</button></div><div class="push search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="搜索任务、子任务或标签"></div><button class="primary" id="add">＋ 新建任务</button></nav><div id="board"></div><footer><span id="status"></span><span class="push" id="local"></span></footer><aside id="report" aria-labelledby="reportTitle">
+<div class="row"><h2 id="reportTitle">周总结</h2><small class="push" id="period"></small></div>
+<div id="stats" title="按截止日期统计所选周全部主任务"></div>
+<div id="reportList"></div>
+<label>本周感悟<textarea id="results" rows="5" placeholder="记下这一周的想法和收获…"></textarea></label>
+<textarea hidden readonly id="manualCopy" aria-label="周总结全文" rows="5"></textarea>
+<div class="row"><small id="draft" role="status"></small><button class="push primary" id="copyReport">复制周总结</button></div>
+</aside></main>
+<dialog id="dialog"><form id="editor"><div class="row"><strong id="heading"></strong><button type="button" class="push" onclick="document.getElementById('dialog').close()">✕</button></div>
+<input required maxlength="120" id="title" placeholder="任务名称" aria-label="任务名称"><div class="row"><label>所属象限<select id="quad"></select></label><label>标签<input id="tag" placeholder="如 项目、客户"></label></div>
+<label>截止时间（决定所属周，留空则未排期）<input type="datetime-local" id="due"></label><label>备注<textarea rows="3" id="note" placeholder="补充工作细节…"></textarea></label>
+<div><div class="row">子任务<button type="button" class="push" id="plus">＋ 添加子任务</button></div><div id="subs"></div></div>
+<div class="row"><button type="button" id="remove">删除</button><button type="button" class="push" onclick="document.getElementById('dialog').close()">取消</button><button class="primary">保存任务</button></div></form></dialog>
+
+<script>
+const storage=chrome.webview.hostObjects.sync.files;
+const $=id=>document.getElementById(id), names=['重要且紧急','重要不紧急','紧急不重要','不重要不紧急'],colors=['#f9eeed','#faf3e5','#eaf1fa','#eaf4ef'],dots=['#d17268','#c89039','#618ac7','#589d83']
+const icon=p=>'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>',check=icon('M5 12l5 5L20 6'),clock=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'),list=icon('M3 6l2 2 4-5M12 6h9M3 16l2 2 4-5M12 16h9')
+const day=n=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+$('date').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
+names.forEach((n,i)=>$('quad').add(new Option(n,i)))
+let tasks=[]
+let completed=false,current,drag,key='tasks',saved=true
+try{tasks=JSON.parse(storage.getItem(key)||'[]')}catch{document.body.textContent='任务数据读取失败，请检查本机数据文件。';throw Error('Read failure')}
+function save(){try{storage.setItem(key,JSON.stringify(tasks));saved=true}catch{saved=false}render()}
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function countdown(ms){
+ if(ms<=0&&ms>-1000)return '已到期'
+ const n=Math.ceil(Math.abs(ms)/1000),m=Math.floor(n/60),h=Math.floor(m/60),pad=x=>String(x).padStart(2,'0')
+ const time=h>=24?Math.floor(h/24)+'天'+h%24+'时':h?h+'时'+pad(m%60)+'分':pad(m)+':'+pad(n%60)
+ return (ms<0?'逾期 ':'剩 ')+time
+}
+function shiftDate(iso,n){
+ const d=new Date(iso+'T00:00:00Z')
+ d.setUTCDate(d.getUTCDate()+n)
+ return d.toISOString().slice(0,10)
+}
+function monday(iso){return shiftDate(iso,-((new Date(iso+'T00:00:00Z').getUTCDay()+6)%7))}
+let week=monday(day(0)),mode='week',follow=true
+function switchView(view,start=week){
+ mode=view;week=start;follow=start===monday(day(0))
+ if(view==='backlog')completed=false
+ $('board').replaceChildren();render()
+}
+$('prev').onclick=()=>switchView('week',shiftDate(week,-7))
+$('next').onclick=()=>switchView('week',shiftDate(week,7))
+$('today').onclick=()=>switchView('week',monday(day(0)))
+$('unscheduled').onclick=()=>switchView(mode==='none'?'week':'none')
+$('backlog').onclick=()=>switchView(mode==='backlog'?'week':'backlog')
+function weekLabel(start){
+ const end=shiftDate(start,6)
+ const isoYear=shiftDate(start,3).slice(0,4)
+ const first=monday(isoYear+'-01-04')
+ const number=1+(Date.parse(start)-Date.parse(first))/604800000
+ const endYear=end.slice(0,4)===start.slice(0,4)?'':end.slice(0,4)+'年 '
+ return start.slice(0,4)+'年 '+Number(start.slice(5,7))+'月'+Number(start.slice(8))+' - '+endYear+end.slice(5)+'　'+number+'周'
+}
+function scopeTasks(){
+ const now=monday(day(0))
+ if(follow)week=now
+ const end=shiftDate(week,6)
+ const none=tasks.filter(t=>!t.due),late=tasks.filter(t=>!t.done&&t.due&&t.due.slice(0,10)<now)
+ $('date').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
+ $('range').textContent=weekLabel(week)
+ $('range').style.opacity=mode==='week'?'1':'.5'
+ $('today').className=mode==='week'&&week===now?'selected':''
+ $('unscheduled').textContent='未排期 '+none.filter(t=>t.done===completed).length
+ $('unscheduled').className=mode==='none'?'selected':''
+ $('backlog').textContent='往周逾期 '+late.length
+ $('backlog').hidden=!late.length&&mode!=='backlog'
+ $('backlog').className=mode==='backlog'?'selected':''
+ $('finished').hidden=mode==='backlog'
+ return mode==='none'?none:mode==='backlog'?late:tasks.filter(t=>t.due&&t.due.slice(0,10)>=week&&t.due.slice(0,10)<=end)
+}
+let timers=[],displayDay=day(0)
+function refreshTimers(){
+ if(displayDay!==day(0)){render();return}
+ const now=Date.now()
+ for(const [node,end] of timers){
+  const ms=end-now, label=countdown(ms)
+  if(node.textContent!==label){
+   node.textContent=label
+   node.className='timer'+(ms<=0?' late':ms<=3600000?' soon':'')
+  }
+ }
+}
+setInterval(refreshTimers,1000)
+document.addEventListener('visibilitychange',refreshTimers)
+function render(){
+timers=[]
+displayDay=day(0)
+const offsets=Array.from($('board').children,s=>s.lastChild.scrollTop)
+
+$('todo').className=completed?'':'active';$('finished').className=completed?'active':''
+const scoped=scopeTasks()
+$('status').textContent=(mode==='week'?'所选周':mode==='none'?'未排期':'往周逾期')+'　待处理 '+scoped.filter(t=>!t.done).length+(mode==='backlog'?'':'　·　已完成 '+scoped.filter(t=>t.done).length)
+$('local').textContent=saved?'已保存至本机':'保存失败，请检查磁盘空间'
+$('board').replaceChildren()
+names.forEach((name,q)=>{
+let s=document.createElement('section'),items=scoped.filter(t=>t.q===q&&t.done===completed&&[t.title,t.tag,t.note,...t.subs.map(x=>x[0])].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))
+s.style.cssText='--bg:'+colors[q]+';--c:'+dots[q]
+s.innerHTML='<div class="heading row"><i class="dot"></i>'+name+'<b>'+items.length+'</b><button class="push" title="添加任务">'+icon('M12 3v18M3 12h18')+'</button></div><div class="list"></div>'
+s.querySelector('button').onclick=()=>edit({q});$('board').append(s)
+let box=s.lastChild
+if(!items.length)box.innerHTML='<div class="empty">'+($('query').value?'没有匹配的任务':completed?'暂无已完成任务':'暂无待处理任务')+'</div>'
+s.ondragover=e=>{e.preventDefault();s.classList.add('over')};s.ondragleave=e=>{if(!s.contains(e.relatedTarget))s.classList.remove('over')}
+s.ondrop=e=>{e.preventDefault();if(!drag)return;let target=e.target.closest('article');if(target?.task===drag){s.classList.remove('over');return;}drag.q=q;tasks.splice(tasks.indexOf(drag),1);tasks.splice(target?tasks.indexOf(target.task)+(e.clientY>target.getBoundingClientRect().top+target.offsetHeight/2?1:0):tasks.length,0,drag);drag=null;save()}
+items.forEach(t=>{
+let a=document.createElement('article'),d=t.due.slice(0,10),when=d===day(0)?'今天':d===day(1)?'明天':mode==='week'?'周'+'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()]:d.slice(5).replace('-','/')
+a.task=t;a.draggable=true;a.tabIndex=0;a.ondragstart=()=>drag=t;a.ondragend=()=>{drag=null;s.classList.remove('over')}
+a.innerHTML='<button title="'+(completed?'恢复任务':'标记完成')+'" class="check '+(completed?'done':'')+'">'+(completed?check:'')+'</button><span class="title">'+escapeText(t.title)+'</span><div class="push meta">'+(t.subs.length?'<span>'+list+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'</span>':'')+(d?'<span class="'+(d<=day(0)?'today':'')+'">'+clock+when+' '+t.due.slice(11)+'</span>':'')+(d&&!t.done?'<span class="timer"></span>':'')+(t.tag?'<span class="tag">'+escapeText(t.tag)+'</span>':'')+'</div>'
+if(d&&!t.done){
+ const node=a.querySelector('.timer')
+ node.title='截止 '+t.due.replace('T',' ')+'（不足一小时显示分:秒）'
+ timers.push([node,new Date(t.due).getTime()])
+ a.className='timed'
+}
+a.onclick=()=>edit(t);a.onkeydown=e=>{if(e.key==='Enter'&&e.target===a)edit(t)};a.firstChild.onclick=e=>{e.stopPropagation();t.done=!t.done;save()};a.children[1].title=t.title
+if(t.subs.length){
+ const group=document.createElement('div')
+ group.className='children'
+ for(const item of t.subs){
+  const line=document.createElement('button')
+  line.className='child'+(item[1]?' checked':'')
+  line.setAttribute('aria-pressed',String(item[1]))
+  line.innerHTML='<span class="mini">'+(item[1]?check:'')+'</span><span>'+escapeText(item[0])+'</span>'
+  line.onclick=e=>{e.stopPropagation();item[1]=!item[1];save()}
+  group.append(line)
+ }
+ a.append(group)
+}
+box.append(a)
+});box.scrollTop=offsets[q]||0});refreshTimers();updateReport()}
+function sub([text,done]=['',false]){let r=document.createElement('div');r.className='row';r.innerHTML='<input type="checkbox"><input placeholder="子任务名称"><button type="button">×</button>';r.children[0].checked=done;r.children[1].value=text;r.lastChild.onclick=()=>r.remove();$('subs').append(r);return r.children[1]}
+const fields=['title','tag','due','note']
+function edit(t){
+if(t.id==null&&mode==='week'){
+ const now=new Date()
+ const preset=week===monday(day(0))?day(0):week
+ t.due=preset+(preset===day(0)&&now.getHours()>=18?'T23:59':'T18:00')
+}
+current=t;$('heading').textContent=t.id==null?'新建任务':'任务详情';$('remove').hidden=t.id==null;$('quad').value=t.q;fields.forEach(k=>$(k).value=t[k]||'');$('subs').replaceChildren();t.subs?.forEach(sub);$('dialog').showModal();$('title').focus()}
+$('plus').onclick=()=>sub().focus()
+$('remove').onclick=()=>{if(confirm('确定删除这项任务及其子任务？')){tasks=tasks.filter(t=>t!==current);$('dialog').close();save()}}
+$('editor').onsubmit=e=>{e.preventDefault();if(!$('title').value.trim())return $('title').focus();if(current.id==null){current.id=Date.now();current.done=false;tasks.unshift(current);completed=false;$('query').value=''}fields.forEach(k=>current[k]=$(k).value.trim());current.q=+$('quad').value;current.subs=[...$('subs').children].map(r=>[r.children[1].value.trim(),r.firstChild.checked]).filter(x=>x[0]);$('dialog').close()
+if(!current.due)mode='none'
+else if(mode!=='backlog'||current.due.slice(0,10)>=monday(day(0))){
+ mode='week';week=monday(current.due.slice(0,10));follow=week===monday(day(0))
+}
+$('query').value='';save()}
+$('todo').onclick=()=>{completed=false;render()};$('finished').onclick=()=>{completed=true;render()};$('query').oninput=render;$('add').onclick=()=>edit({q:0})
+
+const notes=['results'],headings=['本周感悟']
+let reportKey,summaryText
+const drafts=new Map()
+function weeklyReport(start){
+ const end=shiftDate(start,6)
+ const all=tasks.filter(t=>t.due&&t.due.slice(0,10)>=start&&t.due.slice(0,10)<=end)
+ const done=all.filter(t=>t.done),open=all.filter(t=>!t.done)
+ const rate=all.length?Math.round(done.length*100/all.length)+'%':'—'
+ const stats='共 '+all.length+' 项　已完成 '+done.length+' 项　未完成 '+open.length+' 项　完成率 '+rate
+ return {stats,groups:[done,open]}
+}
+function updateReport(){
+ const changed=reportKey!==key+'-report-'+week
+ const start=week,{stats,groups}=weeklyReport(start)
+ reportKey=key+'-report-'+start
+ $('period').textContent='第'+weekLabel(start).split('　')[1];$('period').title=weekLabel(start)
+ const total=groups[0].length+groups[1].length
+ const rate=total?Math.round(100*groups[0].length/total)+'%':'—'
+ $('stats').innerHTML='<div class="row">完成率<b class="push">'+rate+'</b></div><progress aria-label="完成率" value="'+groups[0].length+'" max="'+(total||1)+'"></progress>共 '+total+' 项　已完成 '+groups[0].length+' 项'
+ $('manualCopy').hidden=true
+ const lines=['周总结　'+weekLabel(start),stats]
+ $('reportList').innerHTML=groups.map((group,i)=>{
+  const title=i?'未完成':'已完成'
+  const items=group.map(t=>t.title+(t.subs.length?'（子任务 '+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'）':''))
+  lines.push('',title,...(items.length?items.map(x=>'• '+x):['暂无']))
+  return '<section><b>'+title+' · '+items.length+'</b>'+(items.length?'<ul>'+items.map(x=>'<li>'+escapeText(x)+'</li>').join('')+'</ul>':'<small>　暂无</small>')+'</section>'
+ }).join('')
+ summaryText=lines.join('\n')
+ if(!changed)return
+ $('report').scrollTop=0
+ let data=drafts.get(reportKey)
+ $('draft').textContent='按周自动保存至本机'
+ try{data=data??JSON.parse(storage.getItem(reportKey)||'[]')??[]}catch{data=data||[];$('draft').textContent='无法读取本地记录'}
+ $('results').value=data.filter(value=>value&&value.trim()).join('\n\n')
+ 
+}
+for(const id of notes)$(id).oninput=()=>{
+ const data=notes.map(k=>$(k).value)
+ drafts.set(reportKey,data)
+ $('manualCopy').hidden=true
+ try{storage.setItem(reportKey,JSON.stringify(data));$('draft').textContent='已自动保存到本机'}
+ catch{$('draft').textContent='保存失败，请复制后再关闭'}
+}
+function reportText(){
+ return summaryText+notes.map((id,i)=>$(id).value.trim()?'\n\n'+headings[i]+'\n'+$(id).value.trim():'').join('')
+}
+$('copyReport').onclick=async()=>{
+ const content=reportText()
+ try{storage.copyText(content);$('draft').textContent='周总结已复制'}
+ catch{const box=$('manualCopy');box.value=content;box.hidden=false;box.focus();box.select();$('draft').textContent='请按 Ctrl+C 复制已选中的周总结'}
+}
+render()
+</script></html>

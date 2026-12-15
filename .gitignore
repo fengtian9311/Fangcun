@@ -1,0 +1,12 @@
+*.exe
+*.dll
+*.ico
+*.log
+*.bak
+*.tmp
+CheckData/
+Data/
+View/
+.vs/
+bin/
+obj/
