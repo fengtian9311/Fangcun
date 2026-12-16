@@ -1,10 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方寸 · 工作看板</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#242e40;background:#fafbfc;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;border-radius:8px}button:hover{background:#1423440c}svg{width:16px;height:16px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}header,nav,.row,article,.meta,footer{display:flex;align-items:center;gap:12px}header{height:62px;background:white;border-bottom:1px solid #e8ebef;padding:0 3%;font-size:18px;font-weight:700}.logo{display:grid;grid-template-columns:auto auto;gap:3px}.logo i{width:11px;height:11px;border-radius:3px;background:#364364}.logo i:first-child{background:#dc867c}.logo i:last-child{background:#75aa99}small,.meta,footer{color:#727e91;font-size:12px;font-weight:400}.push{margin-left:auto}main{width:94%;margin:auto;max-width:1560px}nav{height:88px}h1{font-size:23px;margin-right:12px}nav button,.primary,footer button{padding:9px 15px;font-weight:500}.tabs{background:#edf0f4;padding:3px;border-radius:10px;color:#687488}.active{background:white!important;box-shadow:0 1px 4px #18254218;color:#23314e}.primary{background:#33466b;color:white}.primary:hover{background:#455c86}.search{background:white;border:1px solid #e1e5eb;padding:9px 12px;border-radius:9px;color:#8090a4}.search input{outline:none;width:145px;margin-left:7px;color:#263450}#board{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-template-rows:repeat(2,max(250px,calc((100dvh - 215px)/2)))}section{background:var(--bg);border-radius:16px;padding:0 15px 12px;display:flex;flex-direction:column;min-width:0}section.over{outline:2px dashed var(--c)}.heading{height:58px;flex:none;padding:0 5px;font-size:16px;font-weight:600}.heading b{color:var(--c);font-size:12px;background:white;padding:2px 7px;border-radius:6px}.dot{width:10px;height:10px;border-radius:4px;background:var(--c)}.heading button{color:var(--c);padding:7px}.heading svg{width:20px;height:20px}.list{overflow:auto;scrollbar-width:thin;flex:1}article{background:white;border-radius:11px;padding:14px 15px;margin-bottom:9px;box-shadow:0 2px 4px #253c5707;border:1px solid #253c5708;cursor:pointer}article:hover{border-color:var(--c)}.check{width:18px;height:18px;border:1.5px solid #b6c0ce;border-radius:6px;flex:none;padding:0}.check:hover,.done{background:var(--c,#719988);color:white;border-color:transparent}.title{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meta{gap:13px;flex:none}.meta span{white-space:nowrap}.meta svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.tag{background:#f1f3f7;color:#566580;padding:3px 8px;border-radius:6px;max-width:105px;overflow:hidden;text-overflow:ellipsis}.today{color:#b35d50}.empty{text-align:center;padding-top:42px;color:#81909e}footer{height:48px}dialog{border:none;border-radius:18px;color:inherit;padding:26px;width:min(460px,95vw);box-shadow:0 14px 64px #172b4929}dialog::backdrop{background:#13234442}form{display:grid;gap:14px}form input:not([type=checkbox]),select,textarea{padding:9px;border:1px solid #dbe1e9;border-radius:7px;width:100%;background:white}label{display:grid;gap:6px;color:#59667a;font-size:13px;flex:1;min-width:0}textarea{resize:vertical}form strong{font-size:18px}form button{padding:7px 10px}#subs .row{margin:6px 0}input:checked+input{text-decoration:line-through;color:#929ba5}#remove{color:#ad5146}
+*{box-sizing:border-box}body{margin:0;color:#242e40;background:#fafbfc;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;border-radius:8px}button:hover{background:#1423440c}svg{width:16px;height:16px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}header,nav,.row,article,.meta,footer{display:flex;align-items:center;gap:12px}header{height:62px;background:white;border-bottom:1px solid #e8ebef;padding:0 3%;font-size:18px;font-weight:700}small,.meta,footer{color:#727e91;font-size:12px;font-weight:400}.push{margin-left:auto}main{width:94%;margin:auto;max-width:1560px}nav{height:88px}h1{font-size:23px;margin-right:12px}nav button,.primary,footer button{padding:9px 15px;font-weight:500}.tabs{background:#edf0f4;padding:3px;border-radius:10px;color:#687488}.active{background:white!important;box-shadow:0 1px 4px #18254218;color:#23314e}.primary{background:#33466b;color:white}.primary:hover{background:#455c86}.search{background:white;border:1px solid #e1e5eb;padding:9px 12px;border-radius:9px;color:#8090a4}.search input{outline:none;width:145px;margin-left:7px;color:#263450}#board{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-template-rows:repeat(2,max(250px,calc((100dvh - 215px)/2)))}section{background:var(--bg);border-radius:16px;padding:0 15px 12px;display:flex;flex-direction:column;min-width:0}section.over{outline:2px dashed var(--c)}.heading{height:58px;flex:none;padding:0 5px;font-size:16px;font-weight:600}.heading b{color:var(--c);font-size:12px;background:white;padding:2px 7px;border-radius:6px}.dot{width:10px;height:10px;border-radius:4px;background:var(--c)}.heading button{color:var(--c);padding:7px}.heading svg{width:20px;height:20px}.list{overflow:auto;scrollbar-width:thin;flex:1}article{background:white;border-radius:11px;padding:14px 15px;margin-bottom:9px;box-shadow:0 2px 4px #253c5707;border:1px solid #253c5708;cursor:pointer}article:hover{border-color:var(--c)}.check{width:18px;height:18px;border:1.5px solid #b6c0ce;border-radius:6px;flex:none;padding:0}.check:hover,.done{background:var(--c,#719988);color:white;border-color:transparent}.title{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meta{gap:13px;flex:none}.meta span{white-space:nowrap}.meta svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.tag{background:#f1f3f7;color:#566580;padding:3px 8px;border-radius:6px;max-width:105px;overflow:hidden;text-overflow:ellipsis}.today{color:#b35d50}.empty{text-align:center;padding-top:42px;color:#81909e}footer{height:48px}dialog{border:none;border-radius:18px;color:inherit;padding:26px;width:min(460px,95vw);box-shadow:0 14px 64px #172b4929}dialog::backdrop{background:#13234442}form{display:grid;gap:14px}form input:not([type=checkbox]),select,textarea{padding:9px;border:1px solid #dbe1e9;border-radius:7px;width:100%;background:white}label{display:grid;gap:6px;color:#59667a;font-size:13px;flex:1;min-width:0}textarea{resize:vertical}form strong{font-size:18px}form button{padding:7px 10px}#subs .row{margin:6px 0}input:checked+input{text-decoration:line-through;color:#929ba5}#remove{color:#ad5146}
 @media(max-width:1100px){article{flex-wrap:wrap;gap:8px}.meta{width:100%;margin-left:26px}.title{max-width:88%}}
 @media(max-width:760px){#board{grid-template-columns:1fr;grid-template-rows:auto}section{min-height:165px}nav{flex-wrap:wrap;height:auto;padding:16px 0;gap:6px}h1{display:none}.search{order:5;width:100%}.search input{width:80%}.primary{margin-left:auto}header small:first-of-type{display:none}}
 
-header{height:42px;font-size:16px;padding:0 18px}.logo i{width:9px;height:9px}main{width:calc(100% - 32px);max-width:none}nav{height:54px;gap:9px}h1{font-size:18px;margin:0 8px 0 0}nav button,.primary{padding:6px 12px}.search{padding:6px 10px}.search input{width:175px}.tabs{padding:2px}footer{height:30px}
+header{height:42px;font-size:16px;padding:0 18px}main{width:calc(100% - 32px);max-width:none}nav{height:54px;gap:9px}h1{font-size:18px;margin:0 8px 0 0}nav button,.primary{padding:6px 12px}.search{padding:6px 10px}.search input{width:175px}.tabs{padding:2px}footer{height:30px}
 #board{gap:10px;grid-template-rows:repeat(2,max(190px,calc((100dvh - 136px)/2)))}
 section{padding:0 8px 8px;border-radius:10px}.heading{height:36px;font-size:14px;gap:8px}.heading b{padding:1px 6px}.heading button{padding:4px}.dot{width:8px;height:8px;border-radius:3px}
 article{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:0 8px;padding:5px 9px;margin-bottom:3px;border-radius:6px;box-shadow:none;font-size:13px;min-height:33px}
@@ -58,11 +58,23 @@ nav,#board,footer{grid-column:1;min-width:0}
 @media(max-width:1150px){.meta svg{display:none}.meta{gap:5px}.tag{max-width:55px}}
 @media(min-width:761px) and (max-width:900px){nav .search input{width:115px}.week{gap:1px}.week button{padding:4px}.week strong{font-size:12px}}
 @media(max-width:760px){main{display:block}#report{height:auto;margin-bottom:16px}}
+.undated{font-size:12px;color:#68748b;border:1px dashed #bdc7d7;border-radius:5px;padding:0 5px;line-height:17px}
+
+#editor{min-width:0;grid-template-columns:minmax(0,1fr)}
+#dialog{max-height:94dvh;overflow:auto;width:min(490px,96vw)}
+.assets .row{gap:5px}.assets button,.assetCount{padding:4px 7px;font-size:12px;color:#37557b;background:#edf3fa;white-space:nowrap}
+.assets button:hover,.assetCount:hover{background:#dae6f5}
+.assets input{min-width:0;font-size:13px}
+#links{max-height:148px;overflow:auto}#assetError{color:#ac423d}
+.asset{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:4px;margin:5px 0}
+.asset .go{text-align:left;background:transparent;overflow:hidden;text-overflow:ellipsis}
+.assetCount{padding:1px 5px;border-radius:5px}
+@media(max-width:1450px){article.linked .title{grid-column:2/-1}article.linked .meta{grid-column:2/-1;flex-wrap:wrap}}
 </style>
-<header><div class="logo"><i></i><i></i><i></i><i></i></div>方寸 <small>｜　工作任务</small><small class="push" id="date"></small></header>
+<header><svg aria-hidden="true" viewBox="0 0 64 64" style="width:26px;height:26px;stroke:none;fill:white"><defs><linearGradient id="indigo" x2="1" y2="1"><stop stop-color="#39488e"/><stop offset="1" stop-color="#172044"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#indigo)"/><rect x="12" y="12" width="18" height="18" rx="5"/><rect x="34" y="12" width="18" height="18" rx="5"/><rect x="12" y="34" width="18" height="18" rx="5"/><rect x="34" y="34" width="18" height="18" rx="5" fill="#63e6c2"/><path d="M38 43l4 4 6-8" stroke="#162147" fill="none" stroke-width="3"/></svg>方寸 <small>｜　工作任务</small><small class="push" id="date"></small></header>
 <main><nav><div class="week"><button id="prev" aria-label="上一周" title="上一周">‹</button><strong id="range"></strong><button id="next" aria-label="下一周" title="下一周">›</button><button id="today">本周</button><button id="unscheduled"></button><button id="backlog" title="查看本周以前到期且未完成的任务"></button></div><div class="tabs"><button id="todo">待处理</button><button id="finished">已完成</button></div><div class="push search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="搜索任务、子任务或标签"></div><button class="primary" id="add">＋ 新建任务</button></nav><div id="board"></div><footer><span id="status"></span><span class="push" id="local"></span></footer><aside id="report" aria-labelledby="reportTitle">
 <div class="row"><h2 id="reportTitle">周总结</h2><small class="push" id="period"></small></div>
-<div id="stats" title="按截止日期统计所选周全部主任务"></div>
+<div id="stats" title="仅统计所选周到期的主任务，不含未排期任务"></div>
 <div id="reportList"></div>
 <label>本周感悟<textarea id="results" rows="5" placeholder="记下这一周的想法和收获…"></textarea></label>
 <textarea hidden readonly id="manualCopy" aria-label="周总结全文" rows="5"></textarea>
@@ -71,6 +83,8 @@ nav,#board,footer{grid-column:1;min-width:0}
 <dialog id="dialog"><form id="editor"><div class="row"><strong id="heading"></strong><button type="button" class="push" onclick="document.getElementById('dialog').close()">✕</button></div>
 <input required maxlength="120" id="title" placeholder="任务名称" aria-label="任务名称"><div class="row"><label>所属象限<select id="quad"></select></label><label>标签<input id="tag" placeholder="如 项目、客户"></label></div>
 <label>截止时间（决定所属周，留空则未排期）<input type="datetime-local" id="due"></label><label>备注<textarea rows="3" id="note" placeholder="补充工作细节…"></textarea></label>
+<div class="assets"><div class="row">成果链接<button type="button" class="push" id="pickFiles">＋ 文件</button><button type="button" id="pickFolder">＋ 文件夹</button></div>
+<div id="links"></div><div class="row" style="margin-top:6px"><input id="address" placeholder="粘贴网址或本地路径，按回车添加"><button type="button" id="addLink">添加</button></div><small id="assetError" role="status"></small></div>
 <div><div class="row">子任务<button type="button" class="push" id="plus">＋ 添加子任务</button></div><div id="subs"></div></div>
 <div class="row"><button type="button" id="remove">删除</button><button type="button" class="push" onclick="document.getElementById('dialog').close()">取消</button><button class="primary">保存任务</button></div></form></dialog>
 
@@ -132,7 +146,7 @@ function scopeTasks(){
  $('backlog').hidden=!late.length&&mode!=='backlog'
  $('backlog').className=mode==='backlog'?'selected':''
  $('finished').hidden=mode==='backlog'
- return mode==='none'?none:mode==='backlog'?late:tasks.filter(t=>t.due&&t.due.slice(0,10)>=week&&t.due.slice(0,10)<=end)
+ return mode==='none'?none:mode==='backlog'?late:tasks.filter(t=>!t.due||(t.due.slice(0,10)>=week&&t.due.slice(0,10)<=end))
 }
 let timers=[],displayDay=day(0)
 function refreshTimers(){
@@ -155,11 +169,11 @@ const offsets=Array.from($('board').children,s=>s.lastChild.scrollTop)
 
 $('todo').className=completed?'':'active';$('finished').className=completed?'active':''
 const scoped=scopeTasks()
-$('status').textContent=(mode==='week'?'所选周':mode==='none'?'未排期':'往周逾期')+'　待处理 '+scoped.filter(t=>!t.done).length+(mode==='backlog'?'':'　·　已完成 '+scoped.filter(t=>t.done).length)
+$('status').textContent=(mode==='week'?'所选周含未排期':mode==='none'?'未排期':'往周逾期')+'　待处理 '+scoped.filter(t=>!t.done).length+(mode==='backlog'?'':'　·　已完成 '+scoped.filter(t=>t.done).length)
 $('local').textContent=saved?'已保存至本机':'保存失败，请检查磁盘空间'
 $('board').replaceChildren()
 names.forEach((name,q)=>{
-let s=document.createElement('section'),items=scoped.filter(t=>t.q===q&&t.done===completed&&[t.title,t.tag,t.note,...t.subs.map(x=>x[0])].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))
+let s=document.createElement('section'),items=scoped.filter(t=>t.q===q&&t.done===completed&&[t.title,t.tag,t.note,...(t.links||[]).map(x=>x.path),...t.subs.map(x=>x[0])].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))
 s.style.cssText='--bg:'+colors[q]+';--c:'+dots[q]
 s.innerHTML='<div class="heading row"><i class="dot"></i>'+name+'<b>'+items.length+'</b><button class="push" title="添加任务">'+icon('M12 3v18M3 12h18')+'</button></div><div class="list"></div>'
 s.querySelector('button').onclick=()=>edit({q});$('board').append(s)
@@ -168,14 +182,21 @@ if(!items.length)box.innerHTML='<div class="empty">'+($('query').value?'没有�
 s.ondragover=e=>{e.preventDefault();s.classList.add('over')};s.ondragleave=e=>{if(!s.contains(e.relatedTarget))s.classList.remove('over')}
 s.ondrop=e=>{e.preventDefault();if(!drag)return;let target=e.target.closest('article');if(target?.task===drag){s.classList.remove('over');return;}drag.q=q;tasks.splice(tasks.indexOf(drag),1);tasks.splice(target?tasks.indexOf(target.task)+(e.clientY>target.getBoundingClientRect().top+target.offsetHeight/2?1:0):tasks.length,0,drag);drag=null;save()}
 items.forEach(t=>{
-let a=document.createElement('article'),d=t.due.slice(0,10),when=d===day(0)?'今天':d===day(1)?'明天':mode==='week'?'周'+'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()]:d.slice(5).replace('-','/')
+let a=document.createElement('article'),d=t.due.slice(0,10),when=!d?'':d===day(0)?'今天':d===day(1)?'明天':mode==='week'?'周'+'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()]:d.slice(5).replace('-','/')
 a.task=t;a.draggable=true;a.tabIndex=0;a.ondragstart=()=>drag=t;a.ondragend=()=>{drag=null;s.classList.remove('over')}
-a.innerHTML='<button title="'+(completed?'恢复任务':'标记完成')+'" class="check '+(completed?'done':'')+'">'+(completed?check:'')+'</button><span class="title">'+escapeText(t.title)+'</span><div class="push meta">'+(t.subs.length?'<span>'+list+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'</span>':'')+(d?'<span class="'+(d<=day(0)?'today':'')+'">'+clock+when+' '+t.due.slice(11)+'</span>':'')+(d&&!t.done?'<span class="timer"></span>':'')+(t.tag?'<span class="tag">'+escapeText(t.tag)+'</span>':'')+'</div>'
+a.innerHTML='<button title="'+(completed?'恢复任务':'标记完成')+'" class="check '+(completed?'done':'')+'">'+(completed?check:'')+'</button><span class="title">'+escapeText(t.title)+'</span><div class="push meta">'+(t.subs.length?'<span>'+list+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'</span>':'')+(d?'<span class="'+(d<=day(0)?'today':'')+'">'+clock+when+' '+t.due.slice(11)+'</span>':'<span class="undated">未排期</span>')+(d&&!t.done?'<span class="timer"></span>':'')+(t.tag?'<span class="tag">'+escapeText(t.tag)+'</span>':'')+'</div>'
 if(d&&!t.done){
  const node=a.querySelector('.timer')
  node.title='截止 '+t.due.replace('T',' ')+'（不足一小时显示分:秒）'
  timers.push([node,new Date(t.due).getTime()])
  a.className='timed'
+}
+if(t.links?.length){
+ a.classList.add('linked')
+ const badge=document.createElement('button')
+ badge.className='assetCount';badge.textContent='成果 '+t.links.length
+ badge.onclick=e=>{e.stopPropagation();edit(t);$('links').scrollIntoView({block:'center'});$('links').querySelector('.go').focus()}
+ a.querySelector('.meta').prepend(badge)
 }
 a.onclick=()=>edit(t);a.onkeydown=e=>{if(e.key==='Enter'&&e.target===a)edit(t)};a.firstChild.onclick=e=>{e.stopPropagation();t.done=!t.done;save()};a.children[1].title=t.title
 if(t.subs.length){
@@ -194,6 +215,45 @@ if(t.subs.length){
 box.append(a)
 });box.scrollTop=offsets[q]||0});refreshTimers();updateReport()}
 function sub([text,done]=['',false]){let r=document.createElement('div');r.className='row';r.innerHTML='<input type="checkbox"><input placeholder="子任务名称"><button type="button">×</button>';r.children[0].checked=done;r.children[1].value=text;r.lastChild.onclick=()=>r.remove();$('subs').append(r);return r.children[1]}
+let links=[]
+function drawLinks(){
+ const box=$('links')
+ box.replaceChildren()
+ for(const [i,item] of links.entries()){
+  const r=document.createElement('div')
+  r.className='asset'
+  r.innerHTML='<small></small><button type="button" class="go"></button><button type="button" title="复制地址">复制</button><button type="button" title="仅移除关联，不删除原文件">×</button>'
+  const [kind,go,copy,remove]=r.children
+  kind.textContent=item.kind
+  go.textContent=item.kind==='网址'?item.path:item.path.split(/[\\/]/).filter(Boolean).pop()||item.path
+  go.title=item.path
+  go.onclick=()=>{const error=storage.openResult(item.path);if(error)alert(error)}
+  copy.onclick=()=>{try{storage.copyText(item.path);copy.textContent='已复制'}catch{alert('复制失败')}}
+  remove.onclick=()=>{links.splice(i,1);drawLinks()}
+  box.append(r)
+ }
+}
+function addResult(raw){
+ const path=raw.trim().replace(/^"(.+)"$/,'$1')
+ if(!path)return true
+ const kind=storage.classify(path)
+ if(!kind){$('assetError').textContent='请填写有效的 http(s) 网址或已存在的本地绝对路径。';return false}
+ if(!links.some(x=>x.path===path))links.push({kind,path})
+ $('assetError').textContent=''
+ drawLinks()
+ return true
+}
+function appendAddress(){
+ if(!addResult($('address').value))return false
+ $('address').value=''
+ return true
+}
+$('addLink').onclick=appendAddress
+$('address').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();appendAddress()}}
+$('pickFiles').onclick=()=>chrome.webview.postMessage('files')
+$('pickFolder').onclick=()=>chrome.webview.postMessage('folder')
+chrome.webview.addEventListener('message',e=>{if($('dialog').open)addResult(e.data)})
+
 const fields=['title','tag','due','note']
 function edit(t){
 if(t.id==null&&mode==='week'){
@@ -201,11 +261,11 @@ if(t.id==null&&mode==='week'){
  const preset=week===monday(day(0))?day(0):week
  t.due=preset+(preset===day(0)&&now.getHours()>=18?'T23:59':'T18:00')
 }
-current=t;$('heading').textContent=t.id==null?'新建任务':'任务详情';$('remove').hidden=t.id==null;$('quad').value=t.q;fields.forEach(k=>$(k).value=t[k]||'');$('subs').replaceChildren();t.subs?.forEach(sub);$('dialog').showModal();$('title').focus()}
+links=[...(t.links||[])];$('address').value='';$('assetError').textContent='';drawLinks();current=t;$('heading').textContent=t.id==null?'新建任务':'任务详情';$('remove').hidden=t.id==null;$('quad').value=t.q;fields.forEach(k=>$(k).value=t[k]||'');$('subs').replaceChildren();t.subs?.forEach(sub);$('dialog').showModal();$('title').focus()}
 $('plus').onclick=()=>sub().focus()
 $('remove').onclick=()=>{if(confirm('确定删除这项任务及其子任务？')){tasks=tasks.filter(t=>t!==current);$('dialog').close();save()}}
-$('editor').onsubmit=e=>{e.preventDefault();if(!$('title').value.trim())return $('title').focus();if(current.id==null){current.id=Date.now();current.done=false;tasks.unshift(current);completed=false;$('query').value=''}fields.forEach(k=>current[k]=$(k).value.trim());current.q=+$('quad').value;current.subs=[...$('subs').children].map(r=>[r.children[1].value.trim(),r.firstChild.checked]).filter(x=>x[0]);$('dialog').close()
-if(!current.due)mode='none'
+$('editor').onsubmit=e=>{e.preventDefault();if(!$('title').value.trim())return $('title').focus();if(!appendAddress())return $('address').focus();current.links=links.slice();if(current.id==null){current.id=Date.now();current.done=false;tasks.unshift(current);completed=false;$('query').value=''}fields.forEach(k=>current[k]=$(k).value.trim());current.q=+$('quad').value;current.subs=[...$('subs').children].map(r=>[r.children[1].value.trim(),r.firstChild.checked]).filter(x=>x[0]);$('dialog').close()
+if(!current.due){if(mode==='backlog')mode='week'}
 else if(mode!=='backlog'||current.due.slice(0,10)>=monday(day(0))){
  mode='week';week=monday(current.due.slice(0,10));follow=week===monday(day(0))
 }
