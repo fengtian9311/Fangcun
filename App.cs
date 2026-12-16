@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -8,20 +8,92 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("方寸")]
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
 [ComVisible(true),ClassInterface(ClassInterfaceType.AutoDual)]
 public class LocalFiles {
  string folder;
- public LocalFiles(string root){folder=Path.Combine(root,"Data");Directory.CreateDirectory(folder);}
+ string backups;
+ string lastDay="";
+ static readonly Regex managed=new Regex(@"\A(tasks(-report-\d{4}-\d{2}-\d{2})?|templates)\.json\z");
+ static readonly Regex stamp=new Regex(@"\A(daily|upgrade|manual|restore)-\d{8}-\d{9}\z");
+ public LocalFiles(string root){
+  folder=Path.Combine(root,"Data");backups=Path.Combine(root,"Backups");
+  Directory.CreateDirectory(folder);Directory.CreateDirectory(backups);
+  string marker=Path.Combine(root,"version.txt");
+  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.2.1"){
+   if(File.Exists(PathOf("tasks"))||Directory.GetFiles(folder,"tasks-report-*.json").Length>0)Snapshot("upgrade");
+   File.WriteAllText(marker,"1.2.1");
+  }
+  daily();
+ }
+ static void CopyData(string from,string to){
+  foreach(string file in Directory.GetFiles(from,"*.json")){
+   string name=Path.GetFileName(file);
+   if(managed.IsMatch(name))File.Copy(file,Path.Combine(to,name),true);
+  }
+ }
+ string Snapshot(string kind){
+  string id=kind+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmssfff");
+  string dest=Path.Combine(backups,id);
+  Directory.CreateDirectory(dest);
+  CopyData(folder,dest);
+  File.WriteAllText(Path.Combine(dest,"complete"),"1");
+  return id;
+ }
+ public void daily(){
+  string today=DateTime.Now.ToString("yyyyMMdd");
+  if(lastDay==today)return;
+  if(System.Linq.Enumerable.Any(Directory.GetFiles(folder,"*.json"),f=>managed.IsMatch(Path.GetFileName(f)))){
+   if(!System.Linq.Enumerable.Any(entries(),x=>x.StartsWith("daily-"+today+"-")))Snapshot("daily");
+   lastDay=today;
+  }
+  foreach(string item in entries()){
+   if(!item.StartsWith("daily-")||String.CompareOrdinal(item.Substring(6,8),DateTime.Today.AddDays(-29).ToString("yyyyMMdd"))>=0)continue;
+   string dir=Path.Combine(backups,item);
+   if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)continue;
+   foreach(string f in Directory.GetFiles(dir))if(managed.IsMatch(Path.GetFileName(f))||Path.GetFileName(f)=="complete")File.Delete(f);
+   if(Directory.GetFileSystemEntries(dir).Length==0)Directory.Delete(dir);
+  }
+ }
+ private System.Collections.Generic.IEnumerable<string> entries(){
+  foreach(string dir in Directory.GetDirectories(backups)){
+   string name=Path.GetFileName(dir);
+   if(stamp.IsMatch(name)&&File.Exists(Path.Combine(dir,"complete")))yield return name;
+  }
+ }
+ public string snapshots(){return String.Join("|",entries());}
+ public string backupNow(){return Snapshot("manual");}
+ public void showBackups(){System.Diagnostics.Process.Start("explorer.exe","\""+backups+"\"");}
+ void ApplySnapshot(string source){
+  CopyData(source,folder);
+  foreach(string f in Directory.GetFiles(folder,"*.json")){
+   string name=Path.GetFileName(f);
+   if(managed.IsMatch(name)&&!File.Exists(Path.Combine(source,name)))File.Delete(f);
+  }
+ }
+ public void recover(string id){
+  if(!System.Linq.Enumerable.Contains(entries(),id))throw new ArgumentException();
+  string src=Path.Combine(backups,id);
+  foreach(string f in Directory.GetFiles(src,"*.json")){
+   if(!managed.IsMatch(Path.GetFileName(f)))continue;
+   var parser=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=Int32.MaxValue};
+   if(!(parser.DeserializeObject(File.ReadAllText(f)) is object[]))throw new FormatException();
+  }
+  string old=Snapshot("restore");
+  try{ApplySnapshot(src);}catch{ApplySnapshot(Path.Combine(backups,old));throw;}
+ }
+
  private string PathOf(string key){
- if(!Regex.IsMatch(key,@"\Atasks(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
+ if(!Regex.IsMatch(key,@"\A(templates|tasks)(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
  return Path.Combine(folder,key+".json");
  }
  public string getItem(string key){string p=PathOf(key);return File.Exists(p)?File.ReadAllText(p):"";}
  public void setItem(string key,string data){
+ if(lastDay!=DateTime.Now.ToString("yyyyMMdd"))daily();
  string p=PathOf(key),tmp=p+".tmp";
  File.WriteAllText(tmp,data,new UTF8Encoding(false));
  if(File.Exists(p))File.Replace(tmp,p,p+".bak");else File.Move(tmp,p);
+ if(lastDay=="")daily();
  }
  public string testFolder(){if(!Program.test)return "";File.WriteAllText(Path.Combine(folder,"结果 示例.txt"),"test");return folder;}
  public string classify(string value){
@@ -86,13 +158,43 @@ class Desktop:Form {
  CoreWebView2Environment.SetLoaderDllFolderPath(Program.root);
  var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Program.root,"View"),null);
  controller=await env.CreateCoreWebView2ControllerAsync(Handle);Fit();using(var g=CreateGraphics()){controller.ZoomFactor=Math.Min(1.0,Math.Max(0.65,ClientSize.Width*96.0/g.DpiX/960));}controller.IsVisible=true;
- var web=controller.CoreWebView2;
+ controller.AllowExternalDrop=true;var web=controller.CoreWebView2;
  web.Settings.AreDefaultContextMenusEnabled=false;web.Settings.AreDevToolsEnabled=false;web.Settings.AreBrowserAcceleratorKeysEnabled=false;web.Settings.IsStatusBarEnabled=false;
  bool firstPage=true;web.NavigationStarting+=(s,e)=>{if(!firstPage||(e.Uri!="about:blank"&&!e.Uri.StartsWith("data:text/html")))e.Cancel=true;firstPage=false;};
  web.NewWindowRequested+=(s,e)=>e.Handled=true;
  files=new LocalFiles(Program.root);web.AddHostObjectToScript("files",files);
  web.WebMessageReceived+=(sender2,msg)=>{
   string action=msg.TryGetWebMessageAsString();
+  if(action.StartsWith("drop:")){
+   var paths=new System.Collections.Generic.List<string>();
+   foreach(var obj in msg.AdditionalObjects){
+    var file=obj as CoreWebView2File;
+    if(file!=null&&files.classify(file.Path)!="")paths.Add(file.Path);
+   }
+   web.PostWebMessageAsJson(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new {drop=action.Substring(5),paths=paths}));
+   return;
+  }
+  if(action=="updates"){
+   BeginInvoke(new Action(async ()=>{
+    string version="",message="";
+    try{
+     System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
+     var request=(System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/fengtian9311/Fangcun/releases/latest");
+     request.UserAgent="Fangcun/1.2.1";
+     request.Timeout=12000;
+     using(var timeout=new System.Threading.CancellationTokenSource(15000))
+     using(timeout.Token.Register(request.Abort))
+     using(var response=await request.GetResponseAsync())
+     using(var reader=new StreamReader(response.GetResponseStream())){
+      var release=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(reader.ReadToEnd());
+      version=Convert.ToString(release["tag_name"]);
+      if(!Regex.IsMatch(version,@"^v?\d+\.\d+\.\d+$"))throw new FormatException();
+     }
+    }catch(Exception failure){if(Program.test)File.WriteAllText("network-error.log",failure.Message);message="无法连接 GitHub，请检查网络或稍后重试。";}
+    if(!IsDisposed)web.PostWebMessageAsJson(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{version=version,error=message}));
+   }));
+   return;
+  }
   if(action!="files"&&action!="folder")return;
   BeginInvoke(new Action(()=>{
    try{
@@ -119,7 +221,9 @@ class Desktop:Form {
  const testFile=testDir+'\\结果 示例.txt';
  const cases=[addResult('https://example.com/report'),addResult(testDir),addResult(testFile),!addResult('javascript:void(0)'),!addResult(testDir+'\\missing.xyz')];
  $('editor').requestSubmit();
- document.querySelector('.assetCount').click();
+ document.querySelector('article .title').click();
+ const displayed=Array.from(document.querySelectorAll('article:first-child .fileLink')).map(b=>b.textContent);
+ if(!displayed.includes('结果 示例.txt')||!displayed.includes('example.com/report')||!displayed.includes('Data'))return displayed;
  const types=links.map(x=>storage.openResult(x.path));
  $('links').firstChild.lastChild.click();$('dialog').close();
  const intact=tasks[0].links.length===3&&JSON.parse(storage.getItem(key))[0].links.length===3;
@@ -139,10 +243,10 @@ class Desktop:Form {
  const scheduled=!visible()&&reportText().includes('未排期测试');
  $('next').click();const moved=!scopeTasks().some(t=>t.id===id);
  $('prev').click();tasks=tasks.filter(t=>t.id!==id);save();
- document.querySelector('.assetCount').click();
+ document.querySelector('article .title').click();
  $('links').lastChild.lastChild.click();$('editor').requestSubmit();
  const removed=JSON.parse(storage.getItem(key))[0].links.length===2&&storage.classify(testFile)==='文件';
- document.querySelector('.assetCount').click();$('address').value=testFile;$('editor').requestSubmit();
+ document.querySelector('article .title').click();$('address').value=testFile;$('editor').requestSubmit();
  const restored=tasks[0].links.length===3;
  const row=document.querySelector('article');row.querySelector('.check').click();finished.click();const checked=document.querySelector('.done')!==null;document.querySelector('.done').click();todo.click();query.value='子任务';query.dispatchEvent(new Event('input'));return [cases,types,intact,persisted,removed,restored,sameWeek,nextWeek,previous,only,scheduled,moved,checked,prior,document.querySelectorAll('#board section').length,JSON.parse(storage.getItem(key))[0].subs[0][1],$('results').value,document.querySelector('.timer').textContent,document.body.scrollWidth,innerWidth,innerHeight,oldNote,document.querySelector('#report').offsetLeft,devicePixelRatio];
  }catch(err){return String(err)}})()");

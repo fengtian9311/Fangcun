@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $ide='C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE'
 $core="$ide\PrivateAssemblies\Microsoft.Web.WebView2.Core.dll"
@@ -52,5 +52,5 @@ foreach($size in $sizes){
 }
 foreach($frame in $frames){$writer.Write([byte[]]$frame)}
 $writer.Close()
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /platform:x64 /win32icon:app.ico /win32manifest:app.manifest /out:Fangcun.exe "/reference:$core" "/resource:$core,core" "/resource:$loader,loader" /resource:index.html,html App.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /reference:System.Web.Extensions.dll /target:winexe /optimize+ /platform:x64 /win32icon:app.ico /win32manifest:app.manifest /out:Fangcun.exe "/reference:$core" "/resource:$core,core" "/resource:$loader,loader" /resource:index.html,html App.cs
 if($LASTEXITCODE){throw 'Build failed'}
