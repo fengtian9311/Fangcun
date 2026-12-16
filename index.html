@@ -36,9 +36,9 @@ nav{height:88px;flex-wrap:wrap;gap:4px;padding:5px 0}
 @media(max-width:760px){.week{width:100%;flex-wrap:wrap}nav .tabs button{padding:6px 9px}}
 
 
-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(202px,16.5vw,254px);column-gap:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 12px var(--reportWidth,220px);column-gap:0}
 nav,#board,footer{grid-column:1;min-width:0}
-#report{grid-column:2;grid-row:1/4;align-self:start;height:calc(100dvh - 64px);margin-top:11px;overflow:auto;scrollbar-width:thin;background:white;border:1px solid #e2e7ee;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#report{grid-column:3;min-width:0;grid-row:1/4;align-self:start;height:calc(100dvh - 64px);margin-top:11px;overflow:auto;scrollbar-width:thin;background:white;border:1px solid #e2e7ee;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 #report>*{flex:none}
 #report h2{font-size:16px;margin:0}
 #report .row{gap:4px;flex-wrap:wrap}
@@ -74,6 +74,21 @@ nav,#board,footer{grid-column:1;min-width:0}
 .fileLink:hover{background:#dfeafa;text-decoration:underline}
 .fileLink svg{flex:none;width:14px;height:14px}
 .fileLink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#splitter{display:none}
+@media(min-width:761px){
+ #splitter{grid-column:2;grid-row:1/4;display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;margin:11px 0;border-radius:6px}
+ #splitter::after{content:"";width:4px;height:46px;border-radius:4px;background:#bcc8da}
+ #splitter:hover,#splitter:focus-visible,.resizing #splitter{background:#e4edf9}
+ #splitter:hover::after,#splitter:focus-visible::after,.resizing #splitter::after{background:#5575a6}
+ .resizing{cursor:col-resize;user-select:none}
+ .compactNav nav{height:88px;flex-wrap:wrap;gap:4px;padding:5px 0}
+ .compactNav .week{width:100%}
+ .compactNav #board{grid-template-rows:repeat(2,max(190px,calc((100dvh - 170px)/2)))}
+ .denseBoard article .meta,.denseBoard article .title{grid-column:2/-1}
+ .smallNav .search input{width:110px}
+ .smallNav .week{gap:1px}.smallNav .week button{padding:4px}.smallNav .week strong{font-size:12px}
+}
 </style>
 <style>
 header button{font-size:13px;font-weight:500;padding:5px 9px;color:#465978}
@@ -107,12 +122,20 @@ article{grid-template-columns:16px minmax(0,1fr) fit-content(68%)}
 @media(max-width:1380px){article .meta{grid-column:2/-1}article .title{grid-column:2/-1}}
 @media(max-width:960px){#date,header small{display:none}header{overflow:auto;white-space:nowrap}}
 #reportList li{white-space:pre-wrap}
+.dateField{flex:1;min-width:0}.dateField>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+form .clearDate{font-size:12px;color:#385781;padding:3px 7px;background:#eef3fa;white-space:nowrap;border-radius:5px}
+form .clearDate:hover{background:#dae6f5}
+@media(max-width:480px){#editor .row:has(.dateField){display:grid;grid-template-columns:1fr}}
+.longMark{color:#336d60;background:#def3eb;border-radius:5px;padding:1px 6px}
+#longOnly.selected{background:#def3eb;color:#266857}
+.smallNav .week{flex-wrap:wrap}
+@media(min-width:761px){.smallNav nav{height:auto;min-height:88px}.smallNav .week button{font-size:12px}}
 </style>
 <div id="menu" hidden></div><div id="toast" role="status" hidden></div>
 <dialog id="hub"><div class="row"><strong id="hubName"></strong><button class="push" onclick="this.closest('dialog').close()">关闭</button></div><input type="search" id="filter"><div id="hubBody"></div></dialog>
-<dialog id="quick"><form id="quickForm"><div class="row"><strong>快速添加</strong><small class="push">回车保存 · Esc 取消</small></div><input id="quickTitle" required maxlength="120" placeholder="输入任务名称"><label>所属象限<select id="quickQ"></select></label><label>截止时间（清空即未排期）<input type="datetime-local" id="quickDue"></label><button class="primary">添加任务</button></form></dialog>
+<dialog id="quick"><form id="quickForm"><div class="row"><strong>快速添加</strong><small class="push">回车保存 · Esc 取消</small></div><input id="quickTitle" required maxlength="120" placeholder="输入任务名称"><label>所属象限<select id="quickQ"></select></label><label>任务类型<select id="quickKind"><option value="normal">普通任务</option><option value="long">长期任务 · 无截止时间，不计入完成率</option></select></label><div class="dateField"><div><label for="quickDue">截止时间（清空即未排期）</label><button type="button" class="clearDate" data-clear="quickDue" aria-label="清空截止时间">清空</button></div><input type="datetime-local" id="quickDue"></div><button class="primary">添加任务</button></form></dialog>
 <header><svg aria-hidden="true" viewBox="0 0 64 64" style="width:26px;height:26px;stroke:none;fill:white"><defs><linearGradient id="indigo" x2="1" y2="1"><stop stop-color="#39488e"/><stop offset="1" stop-color="#172044"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#indigo)"/><rect x="12" y="12" width="18" height="18" rx="5"/><rect x="34" y="12" width="18" height="18" rx="5"/><rect x="12" y="34" width="18" height="18" rx="5"/><rect x="34" y="34" width="18" height="18" rx="5" fill="#63e6c2"/><path d="M38 43l4 4 6-8" stroke="#162147" fill="none" stroke-width="3"/></svg>方寸 <small>｜　工作任务</small><button class="push" id="quickAdd" title="Ctrl+K">快速添加</button><button id="history" title="Ctrl+F">全局搜索</button><button id="library">成果库</button><button id="templates">模板</button><button id="backups">备份</button><button id="version">检查更新</button><small class="push" id="date"></small></header>
-<main><nav><div class="week"><button id="prev" aria-label="上一周" title="上一周">‹</button><strong id="range"></strong><button id="next" aria-label="下一周" title="下一周">›</button><button id="today">本周</button><button id="unscheduled"></button><button id="backlog" title="查看本周以前到期且未完成的任务"></button></div><div class="tabs"><button id="todo">待处理</button><button id="finished">已完成</button></div><div class="push search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="搜索任务、子任务或标签"></div><button class="primary" id="add">＋ 新建任务</button></nav><div id="board"></div><footer><span id="status"></span><span class="push" id="local"></span></footer><aside id="report" aria-labelledby="reportTitle">
+<main><nav><div class="week"><button id="prev" aria-label="上一周" title="上一周">‹</button><strong id="range"></strong><button id="next" aria-label="下一周" title="下一周">›</button><button id="today">本周</button><button id="unscheduled"></button><button id="longOnly" title="单独查看长期任务"></button><button id="backlog" title="查看本周以前到期且未完成的任务"></button></div><div class="tabs"><button id="todo">待处理</button><button id="finished">已完成</button></div><div class="push search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="搜索任务、子任务或标签"></div><button class="primary" id="add">＋ 新建任务</button></nav><div id="board"></div><footer><span id="status"></span><span class="push" id="local"></span></footer><div id="splitter" role="separator" aria-label="调整周总结宽度" aria-controls="report" aria-valuemin="202" aria-orientation="vertical" tabindex="0" title="左右拖动调整周总结宽度，双击恢复默认"></div><aside id="report" aria-labelledby="reportTitle">
 <div class="row"><h2 id="reportTitle">周总结</h2><small class="push" id="period"></small></div>
 <div id="stats" title="仅统计所选周到期的主任务，不含未排期任务"></div>
 <div id="reportList"></div>
@@ -122,7 +145,7 @@ article{grid-template-columns:16px minmax(0,1fr) fit-content(68%)}
 </aside></main>
 <dialog id="dialog"><form id="editor"><div class="row"><strong id="heading"></strong><button type="button" class="push" onclick="document.getElementById('dialog').close()">✕</button></div>
 <input required maxlength="120" id="title" placeholder="任务名称" aria-label="任务名称"><div class="row"><label>所属象限<select id="quad"></select></label><label>标签<input id="tag" placeholder="如 项目、客户"></label></div>
-<div class="row"><label>开始日期（跨周可选）<input type="date" id="start"></label><label>截止时间（可留空）<input type="datetime-local" id="due"></label></div>
+<label>任务类型<select id="taskKind"><option value="normal">普通任务</option><option value="long">长期任务 · 无截止时间，不计入完成率</option></select></label><div class="row"><div class="dateField"><div><label for="start">开始日期（跨周可选）</label><button type="button" class="clearDate" data-clear="start" aria-label="清空开始日期">清空</button></div><input type="date" id="start"></div><div class="dateField"><div><label for="due">截止时间（可留空）</label><button type="button" class="clearDate" data-clear="due" aria-label="清空截止时间">清空</button></div><input type="datetime-local" id="due"></div></div>
 <div class="row"><label>任务状态<select id="phase"><option value="0">未开始</option><option value="1">进行中</option><option value="2">等待反馈</option><option value="3">已完成</option></select></label><label class="pinLabel"><input id="pinned" type="checkbox">置顶</label><button type="button" class="minor" id="saveTemplate">存为模板</button></div><small id="dates"></small><label>备注<textarea rows="3" id="note" placeholder="补充工作细节…"></textarea></label>
 <div id="progressArea">工作进展<textarea rows="2" id="logText" placeholder="记录最新进展，保存任务时自动记入时间线"></textarea><div class="row"><select id="logPath"><option value="">可关联下方成果</option></select><button type="button" id="record" class="minor">＋ 记一条</button></div><div id="journal"></div></div><div class="assets"><div class="row">成果链接<button type="button" class="push" id="pickFiles">＋ 文件</button><button type="button" id="pickFolder">＋ 文件夹</button></div>
 <div id="links"></div><div class="row" style="margin-top:6px"><input id="address" placeholder="粘贴网址或本地路径，按回车添加"><button type="button" id="addLink">添加</button></div><small id="assetError" role="status"></small></div>
@@ -162,6 +185,7 @@ function switchView(view,start=week){
 $('prev').onclick=()=>switchView('week',shiftDate(week,-7))
 $('next').onclick=()=>switchView('week',shiftDate(week,7))
 $('today').onclick=()=>switchView('week',monday(day(0)))
+$('longOnly').onclick=()=>switchView(mode==='long'?'week':'long')
 $('unscheduled').onclick=()=>switchView(mode==='none'?'week':'none')
 $('backlog').onclick=()=>switchView(mode==='backlog'?'week':'backlog')
 function weekLabel(start){
@@ -176,18 +200,20 @@ function scopeTasks(){
  const now=monday(day(0))
  if(follow)week=now
  const end=shiftDate(week,6)
- const none=tasks.filter(t=>!t.due),late=tasks.filter(t=>!t.done&&t.due&&t.due.slice(0,10)<now)
+ const long=tasks.filter(t=>t.long),none=tasks.filter(t=>!t.due&&!t.long),late=tasks.filter(t=>!t.done&&t.due&&t.due.slice(0,10)<now)
  $('date').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})
  $('range').textContent=weekLabel(week)
  $('range').style.opacity=mode==='week'?'1':'.5'
  $('today').className=mode==='week'&&week===now?'selected':''
+ $('longOnly').textContent='长期 '+long.filter(t=>t.done===completed).length
+ $('longOnly').className=mode==='long'?'selected':''
  $('unscheduled').textContent='未排期 '+none.filter(t=>t.done===completed).length
  $('unscheduled').className=mode==='none'?'selected':''
  $('backlog').textContent='往周逾期 '+late.length
  $('backlog').hidden=!late.length&&mode!=='backlog'
  $('backlog').className=mode==='backlog'?'selected':''
  $('finished').hidden=mode==='backlog'
- return mode==='none'?none:mode==='backlog'?late:tasks.filter(t=>onBoard(t,week))
+ return mode==='long'?long:mode==='none'?none:mode==='backlog'?late:tasks.filter(t=>onBoard(t,week))
 }
 let timers=[],displayDay=day(0)
 function refreshTimers(){
@@ -210,7 +236,7 @@ const offsets=Array.from($('board').children,s=>s.lastChild.scrollTop)
 
 $('todo').className=completed?'':'active';$('finished').className=completed?'active':''
 const scoped=scopeTasks()
-$('status').textContent=(mode==='week'?'所选周含未排期':mode==='none'?'未排期':'往周逾期')+'　待处理 '+scoped.filter(t=>!t.done).length+(mode==='backlog'?'':'　·　已完成 '+scoped.filter(t=>t.done).length)
+$('status').textContent=(mode==='week'?'当前看板':mode==='long'?'长期任务':mode==='none'?'未排期':'往周逾期')+'　待处理 '+scoped.filter(t=>!t.done).length+(mode==='backlog'?'':'　·　已完成 '+scoped.filter(t=>t.done).length)
 $('local').textContent=saved?'已保存至本机':'保存失败，请检查磁盘空间'
 $('board').replaceChildren()
 names.forEach((name,q)=>{
@@ -227,7 +253,7 @@ s.ondrop=e=>{e.preventDefault();if(!drag)return;let target=e.target.closest('art
 items.forEach(t=>{
 let a=document.createElement('article'),d=t.due.slice(0,10),when=!d?'':d===day(0)?'今天':d===day(1)?'明天':mode==='week'&&inWeek(d,week)?'周'+'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()]:d.slice(5).replace('-','/')
 a.task=t;a.draggable=true;a.tabIndex=0;a.ondragstart=()=>drag=t;a.ondragend=()=>{drag=null;s.classList.remove('over')}
-a.innerHTML='<button title="'+(completed?'恢复任务':'标记完成')+'" class="check '+(completed?'done':'')+'">'+(completed?check:'')+'</button><span class="title">'+escapeText(t.title)+'</span><div class="push meta">'+(t.subs.length?'<span>'+list+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'</span>':'')+(d?'<span class="'+(d<=day(0)?'today':'')+'">'+clock+when+' '+t.due.slice(11)+'</span>':'<span class="undated">未排期</span>')+(d&&!t.done?'<span class="timer"></span>':'')+(t.tag?'<span class="tag">'+escapeText(t.tag)+'</span>':'')+'</div>'
+a.innerHTML='<button title="'+(completed?'恢复任务':'标记完成')+'" class="check '+(completed?'done':'')+'">'+(completed?check:'')+'</button><span class="title">'+escapeText(t.title)+'</span><div class="push meta">'+(t.subs.length?'<span>'+list+t.subs.filter(x=>x[1]).length+'/'+t.subs.length+'</span>':'')+(d?'<span class="'+(d<=day(0)?'today':'')+'">'+clock+when+' '+t.due.slice(11)+'</span>':t.long?'<span class="longMark" title="不计入周完成率">长期</span>':'<span class="undated">未排期</span>')+(d&&!t.done?'<span class="timer"></span>':'')+(t.tag?'<span class="tag">'+escapeText(t.tag)+'</span>':'')+'</div>'
 if(d&&!t.done){
  const node=a.querySelector('.timer')
  node.title='截止 '+t.due.replace('T',' ')+'（不足一小时显示分:秒）'
@@ -320,6 +346,61 @@ $('addLink').onclick=appendAddress
 $('address').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();appendAddress()}}
 $('pickFiles').onclick=()=>chrome.webview.postMessage('files')
 $('pickFolder').onclick=()=>chrome.webview.postMessage('folder')
+for(const clear of document.querySelectorAll('.clearDate')){
+ clear.onclick=()=>{
+  const input=$(clear.dataset.clear)
+  input.value=''
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  input.dispatchEvent(new Event('change',{bubbles:true}))
+ }
+}
+const grip=$('splitter'),layout=grip.parentElement
+let preferred=0,resizeDrag=null
+try{preferred=Number(storage.getItem('reportWidth'))||0}catch{}
+function resizeReport(){
+ const width=layout.clientWidth
+ const max=Math.max(202,Math.min(Math.floor(width*.48),width-536))
+ const current=Math.min(max,Math.max(202,preferred||Math.min(254,Math.round(innerWidth*.165))))
+ layout.style.setProperty('--reportWidth',current+'px')
+ grip.setAttribute('aria-valuemax',max)
+ grip.setAttribute('aria-valuenow',current)
+ grip.setAttribute('aria-valuetext',current+' 像素')
+ const left=width-current-12
+ layout.classList.toggle('compactNav',left<1240)
+ layout.classList.toggle('denseBoard',left<1120)
+ layout.classList.toggle('smallNav',left<660)
+}
+function keepWidth(value){
+ preferred=value;resizeReport()
+ if(value)preferred=Number(grip.getAttribute('aria-valuenow'))
+ try{storage.setItem('reportWidth',String(preferred))}catch{say('本次宽度未能保存')}
+}
+grip.onpointerdown=e=>{
+ if(e.button!==0||resizeDrag)return
+ grip.setPointerCapture(e.pointerId)
+ resizeDrag={id:e.pointerId,x:e.clientX,width:$('report').offsetWidth,old:preferred}
+ document.body.classList.add('resizing')
+}
+grip.onpointermove=e=>{
+ if(resizeDrag?.id!==e.pointerId)return
+ preferred=Math.max(1,Math.round(resizeDrag.width+resizeDrag.x-e.clientX))
+ resizeReport()
+}
+function endResize(e){
+ if(resizeDrag?.id!==e.pointerId)return
+ const old=resizeDrag.old;resizeDrag=null;document.body.classList.remove('resizing')
+ if(e.type==='pointerup')keepWidth(preferred)
+ else{preferred=old;resizeReport()}
+}
+grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=endResize
+grip.ondblclick=()=>keepWidth(0)
+grip.onkeydown=e=>{
+ const current=Number(grip.getAttribute('aria-valuenow'))
+ const values={ArrowLeft:current+16,ArrowRight:current-16,Home:202,End:Number(grip.getAttribute('aria-valuemax')),Enter:0}
+ if(Object.hasOwn(values,e.key)){e.preventDefault();keepWidth(values[e.key])}
+}
+window.addEventListener('resize',resizeReport)
+resizeReport()
 const states=['未开始','进行中','等待反馈','已完成']
 const nowStamp=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)
 const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000)
@@ -341,8 +422,8 @@ function defaultDue(){return mode!=='week'?'':(follow?day(0):week)+(follow&&new 
 function reveal(t){
  completed=t.done;$('query').value=''
  const date=finish(t)||t.due
- if(mode!=='week'||!onBoard(t,week))mode='week'
- if(!onBoard(t,week)&&date)week=monday(date.slice(0,10))
+ if(!(mode==='long'&&t.long)&&!(mode==='none'&&!t.due&&!t.long))mode='week'
+ if(mode==='week'&&!onBoard(t,week)&&date)week=monday(date.slice(0,10))
  follow=week===monday(day(0));save()
  for(const card of document.querySelectorAll('article'))if(card.task===t){card.scrollIntoView({block:'nearest'});break}
 }
@@ -351,14 +432,22 @@ function say(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeou
 function button(label,action,cls=''){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=action;return b
 }
+function setTaskType(id,isLong){
+ const select=$(id),date=$(id==='quickKind'?'quickDue':'due')
+ select.value=isLong?'long':'normal'
+ date.closest('.dateField').hidden=isLong
+ date.disabled=isLong
+}
+for(const id of ['taskKind','quickKind'])$(id).onchange=()=>setTaskType(id,$(id).value==='long')
 function quick(q,title=''){
+ setTaskType('quickKind',mode==='long')
  const box=$('quick');$('quickQ').value=q;$('quickTitle').value=title;$('quickDue').value=defaultDue()
  box.showModal();$('quickTitle').focus()
 }
 $('quickForm').onsubmit=e=>{
  e.preventDefault()
  const title=$('quickTitle').value.trim();if(!title)return
- const t=fresh(title,+$('quickQ').value);t.due=$('quickDue').value
+ const t=fresh(title,+$('quickQ').value);t.long=$('quickKind').value==='long';t.due=t.long?'':$('quickDue').value
  tasks.unshift(t);$('quick').close();reveal(t)
 }
 function duplicate(t){
@@ -405,6 +494,7 @@ function recordLog(){
 }
 $('record').onclick=recordLog
 function fillExtra(t){
+ setTaskType('taskKind',t.long??(t.id==null&&mode==='long'))
  journal=structuredClone(t.logs||[]);paintJournal();$('logText').value='';$('logPath').value=''
  $('phase').value=stateOf(t);$('start').value=t.start||'';$('pinned').checked=!!t.pin
  $('dates').textContent=[t.created?'创建 '+t.created.replace('T',' '):'',t.finishedAt?'完成 '+t.finishedAt.replace('T',' '):''].filter(Boolean).join('　')
@@ -454,7 +544,7 @@ $('saveTemplate').onclick=()=>{
  const title=$('title').value.trim()
  if(!title){$('title').focus();return}
  const list=readTemplates()
- list.unshift({title,q:+$('quad').value,tag:$('tag').value,note:$('note').value,subs:subValues().map(([s])=>[s,false])})
+ list.unshift({title,long:$('taskKind').value==='long',q:+$('quad').value,tag:$('tag').value,note:$('note').value,subs:subValues().map(([s])=>[s,false])})
  storage.setItem('templates',JSON.stringify(list));$('saveTemplate').textContent='✓ 已存为模板'
 }
 function subValues(){return [...$('subs').children].map(r=>[r.children[1].value.trim(),r.firstChild.checked]).filter(x=>x[0])}
@@ -473,11 +563,11 @@ function paintHub(){
    const found=[...paths].filter(x=>matches||x.toLowerCase().includes(filter))
    if(hubMode==='library'){
     for(const path of found)row(path,t.title,button('打开',()=>launch(path)),button('复制',e=>{storage.copyText(path);e.target.textContent='已复制'}),button('任务',()=>gotoTask(t)))
-   }else if(matches||found.length)row(t.title,[states[stateOf(t)],names[t.q],t.tag,t.finishedAt?'完成 '+t.finishedAt.slice(0,10):t.due?t.due.slice(0,10):'未排期'].filter(Boolean).join(' · '),button('定位',()=>{$('hub').close();completed=t.done;const date=finish(t)||t.due;$('query').value='';switchView(date?'week':'none',date?monday(date.slice(0,10)):week);for(const a of document.querySelectorAll('article'))if(a.task===t)a.focus()}),button('详情',()=>gotoTask(t)))
+   }else if(matches||found.length)row(t.title,[states[stateOf(t)],names[t.q],t.tag,t.finishedAt?'完成 '+t.finishedAt.slice(0,10):t.due?t.due.slice(0,10):t.long?'长期任务':'未排期'].filter(Boolean).join(' · '),button('定位',()=>{$('hub').close();completed=t.done;const date=finish(t)||t.due;$('query').value='';switchView(t.long?'long':date?'week':'none',date?monday(date.slice(0,10)):week);for(const a of document.querySelectorAll('article'))if(a.task===t)a.focus()}),button('详情',()=>gotoTask(t)))
   }
  }else if(hubMode==='templates'){
   const list=readTemplates()
-  list.forEach((tpl,i)=>{if(tpl.title.toLowerCase().includes(filter))row(tpl.title,names[tpl.q]+' · '+tpl.subs.length+' 个子任务',button('使用',()=>{$('hub').close();edit(structuredClone(tpl))}),button('删除',()=>{if(confirm('删除这个模板？')){list.splice(i,1);storage.setItem('templates',JSON.stringify(list));paintHub()}}))})
+  list.forEach((tpl,i)=>{if(tpl.title.toLowerCase().includes(filter))row(tpl.title,(tpl.long?'长期 · ':'')+names[tpl.q]+' · '+tpl.subs.length+' 个子任务',button('使用',()=>{$('hub').close();edit(structuredClone(tpl))}),button('删除',()=>{if(confirm('删除这个模板？')){list.splice(i,1);storage.setItem('templates',JSON.stringify(list));paintHub()}}))})
  }else if(hubMode==='backups'){
   row('任务、进展、成果路径、周感悟和模板','每日保留 30 天，原文件不随路径备份。',button('立即备份',()=>{storage.backupNow();paintHub()}),button('打开目录',()=>storage.showBackups()))
   const kinds={daily:'每日',restore:'恢复前',manual:'手动',upgrade:'升级前'}
@@ -487,7 +577,7 @@ function paintHub(){
    row(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'  '+h.slice(0,2)+':'+h.slice(2,4)+':'+h.slice(4,6),kinds[kind]+'备份',button('恢复',()=>{if(confirm('用此备份替换当前任务、模板和周感悟？恢复前会自动备份现有数据。'))restoreData(id)}))
   }
  }else{
-  row('方寸 v1.2.1 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
+  row('方寸 v1.3.0 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
   const status=document.createElement('div');status.id='updateStatus';status.textContent='正在查询 GitHub 最新正式版…';area.append(status)
   chrome.webview.postMessage('updates')
  }
@@ -501,7 +591,7 @@ const releases='https://github.com/fengtian9311/Fangcun/releases'
 function updateStatus(data){
  const panel=$('updateStatus');if(!panel)return
  const v=data.version.replace(/^v/,'').split('.').map(Number)
- const diff=v.map((x,i)=>x-[1,2,1][i]).find(n=>n!==0)
+ const diff=v.map((x,i)=>x-[1,3,0][i]).find(n=>n!==0)
  panel.textContent=data.error||(diff>0?'发现新版 '+data.version:'当前无需更新。GitHub 最新正式版为 '+data.version)
  if(!data.error&&diff>0)panel.append(button('前往下载',()=>launch(releases+'/tag/'+data.version),'primary'))
 }
@@ -531,11 +621,11 @@ $('remove').onclick=()=>removeTask(current)
 $('editor').onsubmit=e=>{
  e.preventDefault()
  if(!$('title').value.trim())return $('title').focus()
- if($('due').value&&$('start').value>$('due').value.slice(0,10))return alert('开始日期不能晚于截止日期')
+ if(!$('due').disabled&&$('due').value&&$('start').value>$('due').value.slice(0,10))return alert('开始日期不能晚于截止日期')
  if(!appendAddress())return $('address').focus()
  if(current.id==null){current.id=uid();current.created=nowStamp();tasks.unshift(current)}
  fields.forEach(k=>current[k]=$(k).value.trim())
- current.q=+$('quad').value;current.subs=subValues();current.links=links.slice()
+ current.long=$('taskKind').value==='long';if(current.long)current.due='';current.q=+$('quad').value;current.subs=subValues();current.links=links.slice()
  recordLog();current.logs=journal.slice();current.start=$('start').value;current.pin=$('pinned').checked
  changeState(current,+$('phase').value)
  $('dialog').close();reveal(current)
@@ -547,19 +637,24 @@ let reportKey,summaryText
 const drafts=new Map()
 function weeklyReport(start){
  const end=shiftDate(start,6)
- const planned=tasks.filter(t=>t.due&&inWeek(t.due,start))
- const finished=tasks.filter(t=>inWeek(finish(t),start))
+ const planned=tasks.filter(t=>!t.long&&t.due&&inWeek(t.due,start))
+ const finished=tasks.filter(t=>!t.long&&inWeek(finish(t),start))
  const passed=planned.filter(t=>t.done&&finish(t).slice(0,10)<=end).length
  const rate=planned.length?Math.round(100*passed/planned.length)+'%':'—'
  const pending=tasks.filter(t=>t.due&&(!finish(t)||finish(t).slice(0,10)>end)&&
   (inWeek(t.due,start)||(t.start&&t.start<=end&&t.due.slice(0,10)>end)||(t.due.slice(0,10)<start&&start<=monday(day(0)))))
- const waiting=tasks.filter(t=>stateOf(t)===2&&onBoard(t,start)).length
- const count=tasks.filter(t=>inWeek(t.created,start)).length
- const logs=tasks.flatMap(t=>(t.logs||[]).filter(x=>inWeek(x.at,start)).map(x=>({...x,title:t.title}))).sort((a,b)=>a.at.localeCompare(b.at))
+ const waiting=tasks.filter(t=>!t.long&&stateOf(t)===2&&onBoard(t,start)).length
+ const count=tasks.filter(t=>!t.long&&inWeek(t.created,start)).length
+ const logs=tasks.filter(t=>!t.long).flatMap(t=>(t.logs||[]).filter(x=>inWeek(x.at,start)).map(x=>({...x,title:t.title}))).sort((a,b)=>a.at.localeCompare(b.at))
  const stats='新增 '+count+' 项 · 完成 '+finished.length+' 项 · 到期计划完成率 '+rate+'（'+passed+'/'+planned.length+'）'
+ const learning=tasks.filter(t=>t.long).flatMap(t=>[
+  ...(t.logs||[]).filter(x=>inWeek(x.at,start)).map(x=>x.at.slice(5,10)+' '+t.title+' · '+x.text),
+  ...(inWeek(finish(t),start)?[t.title+' · 已完成']:[])
+ ])
  const sections=[
  ['本周完成',finished.map(t=>t.title+(t.finishedAt?'':'（旧记录按截止周）')+(t.links?.length?' · 成果 '+t.links.length+' 项':''))],
  ['工作进展',logs.map(x=>x.at.slice(5,10)+' '+x.title+' · '+x.text+(x.path?'（附成果）':''))],
+ ...(learning.length?[['长期任务进展',learning]]:[]),
  ['待跟进',pending.map(t=>(t.due.slice(0,10)<start?'遗留 · ':'')+t.title+(t.state===2?' · 等待反馈':''))]
  ]
  return {sections,stats,planned,passed,rate,count,waiting,finished}
@@ -569,7 +664,7 @@ function updateReport(){
  const start=week,{stats,sections,planned,passed,rate,count,waiting,finished}=weeklyReport(start)
  reportKey=key+'-report-'+start
  $('period').textContent='第'+weekLabel(start).split('　')[1];$('period').title=weekLabel(start)
- $('stats').title='本周到期且在周末前已完成的任务占比。未排期任务不计入分母。'
+ $('stats').title='本周到期且在周末前已完成的任务占比。未排期和长期任务不计入分母。'
  $('stats').innerHTML='<div class="row">到期计划完成率<b class="push">'+rate+'</b></div><progress value="'+passed+'" max="'+(planned.length||1)+'"></progress>新增 '+count+'　完成 '+finished.length+'　待反馈 '+waiting
  $('manualCopy').hidden=true
  const lines=['工作周报　'+weekLabel(start),stats+' · 等待反馈 '+waiting+' 项']

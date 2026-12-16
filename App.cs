@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("方寸")]
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 [ComVisible(true),ClassInterface(ClassInterfaceType.AutoDual)]
 public class LocalFiles {
  string folder;
@@ -20,9 +20,9 @@ public class LocalFiles {
   folder=Path.Combine(root,"Data");backups=Path.Combine(root,"Backups");
   Directory.CreateDirectory(folder);Directory.CreateDirectory(backups);
   string marker=Path.Combine(root,"version.txt");
-  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.2.1"){
+  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.3.0"){
    if(File.Exists(PathOf("tasks"))||Directory.GetFiles(folder,"tasks-report-*.json").Length>0)Snapshot("upgrade");
-   File.WriteAllText(marker,"1.2.1");
+   File.WriteAllText(marker,"1.3.0");
   }
   daily();
  }
@@ -84,7 +84,7 @@ public class LocalFiles {
  }
 
  private string PathOf(string key){
- if(!Regex.IsMatch(key,@"\A(templates|tasks)(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
+ if(key!="reportWidth"&&!Regex.IsMatch(key,@"\A(templates|tasks)(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
  return Path.Combine(folder,key+".json");
  }
  public string getItem(string key){string p=PathOf(key);return File.Exists(p)?File.ReadAllText(p):"";}
@@ -180,7 +180,7 @@ class Desktop:Form {
     try{
      System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
      var request=(System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/fengtian9311/Fangcun/releases/latest");
-     request.UserAgent="Fangcun/1.2.1";
+     request.UserAgent="Fangcun/1.3.0";
      request.Timeout=12000;
      using(var timeout=new System.Threading.CancellationTokenSource(15000))
      using(timeout.Token.Register(request.Abort))
