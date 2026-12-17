@@ -8,21 +8,21 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("方寸")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.5.3.0")]
 [ComVisible(true),ClassInterface(ClassInterfaceType.AutoDual)]
 public class LocalFiles {
  string folder;
  string backups;
  string lastDay="";
- static readonly Regex managed=new Regex(@"\A(tasks(-report-\d{4}-\d{2}-\d{2})?|templates)\.json\z");
+ static readonly Regex managed=new Regex(@"\A(tasks(-report-\d{4}-\d{2}-\d{2})?)\.json\z");
  static readonly Regex stamp=new Regex(@"\A(daily|upgrade|manual|restore)-\d{8}-\d{9}\z");
  public LocalFiles(string root){
   folder=Path.Combine(root,"Data");backups=Path.Combine(root,"Backups");
   Directory.CreateDirectory(folder);Directory.CreateDirectory(backups);
   string marker=Path.Combine(root,"version.txt");
-  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.3.0"){
+  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.5.3"){
    if(File.Exists(PathOf("tasks"))||Directory.GetFiles(folder,"tasks-report-*.json").Length>0)Snapshot("upgrade");
-   File.WriteAllText(marker,"1.3.0");
+   File.WriteAllText(marker,"1.5.3");
   }
   daily();
  }
@@ -84,7 +84,7 @@ public class LocalFiles {
  }
 
  private string PathOf(string key){
- if(key!="reportWidth"&&!Regex.IsMatch(key,@"\A(templates|tasks)(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
+ if(key!="reportWidth"&&!Regex.IsMatch(key,@"\Atasks(-report-\d{4}-\d{2}-\d{2})?\z"))throw new ArgumentException();
  return Path.Combine(folder,key+".json");
  }
  public string getItem(string key){string p=PathOf(key);return File.Exists(p)?File.ReadAllText(p):"";}
@@ -180,7 +180,7 @@ class Desktop:Form {
     try{
      System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
      var request=(System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/fengtian9311/Fangcun/releases/latest");
-     request.UserAgent="Fangcun/1.3.0";
+     request.UserAgent="Fangcun/1.5.3";
      request.Timeout=12000;
      using(var timeout=new System.Threading.CancellationTokenSource(15000))
      using(timeout.Token.Register(request.Abort))
@@ -217,7 +217,7 @@ class Desktop:Form {
  if(!document.querySelector('#board section'))return document.body.innerText.slice(0,120);
  const persisted=tasks.some(t=>t.links?.length===3);
  const oldNote=results.value; const prior=tasks.some(t=>t.title==='测试任务');
- $('add').click();$('title').value='测试任务';$('plus').click();$('subs').querySelector('input:not([type=checkbox])').value='子任务';const testDir=storage.testFolder();
+ document.querySelector('.quadrantAdd').click();$('title').value='测试任务';$('plus').click();$('subs').querySelector('input:not([type=checkbox])').value='子任务';const testDir=storage.testFolder();
  const testFile=testDir+'\\结果 示例.txt';
  const cases=[addResult('https://example.com/report'),addResult(testDir),addResult(testFile),!addResult('javascript:void(0)'),!addResult(testDir+'\\missing.xyz')];
  $('editor').requestSubmit();
@@ -231,7 +231,7 @@ class Desktop:Form {
  document.querySelector('.child').click();$('results').value='本周记录';$('results').dispatchEvent(new Event('input'));
  $('next').click();$('prev').click();
  const startWeek=week;
- $('add').click();$('title').value='未排期测试';$('due').value='';$('editor').requestSubmit();
+ document.querySelector('.quadrantAdd').click();$('title').value='未排期测试';$('due').value='';$('editor').requestSubmit();
  const id=tasks[0].id;
  const visible=()=>Array.from(document.querySelectorAll('article')).some(a=>a.task.id===id&&a.querySelector('.undated'));
  const sameWeek=mode==='week'&&visible()&&week===startWeek&&!!document.querySelector('.timer');
@@ -248,7 +248,7 @@ class Desktop:Form {
  const removed=JSON.parse(storage.getItem(key))[0].links.length===2&&storage.classify(testFile)==='文件';
  document.querySelector('article .title').click();$('address').value=testFile;$('editor').requestSubmit();
  const restored=tasks[0].links.length===3;
- const row=document.querySelector('article');row.querySelector('.check').click();finished.click();const checked=document.querySelector('.done')!==null;document.querySelector('.done').click();todo.click();query.value='子任务';query.dispatchEvent(new Event('input'));return [cases,types,intact,persisted,removed,restored,sameWeek,nextWeek,previous,only,scheduled,moved,checked,prior,document.querySelectorAll('#board section').length,JSON.parse(storage.getItem(key))[0].subs[0][1],$('results').value,document.querySelector('.timer').textContent,document.body.scrollWidth,innerWidth,innerHeight,oldNote,document.querySelector('#report').offsetLeft,devicePixelRatio];
+ const row=document.querySelector('article');row.querySelector('.check').click();finished.click();const checked=document.querySelector('.done')!==null;document.querySelector('.done').click();todo.click();$('history').click();$('filter').value='子任务';$('filter').dispatchEvent(new Event('input'));if(!$('hubBody').querySelector('.searchHit'))return 'search failed';$('hub').close();return [cases,types,intact,persisted,removed,restored,sameWeek,nextWeek,previous,only,scheduled,moved,checked,prior,document.querySelectorAll('#board section').length,JSON.parse(storage.getItem(key))[0].subs[0][1],$('results').value,document.querySelector('.timer').textContent,document.body.scrollWidth,innerWidth,innerHeight,oldNote,document.querySelector('#report').offsetLeft,devicePixelRatio];
  }catch(err){return String(err)}})()");
  File.WriteAllText("test.log",result);
  }catch(Exception ex){Program.Error(ex);}Close();};
