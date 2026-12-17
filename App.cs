@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("方寸")]
-[assembly: AssemblyVersion("1.5.3.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
 [ComVisible(true),ClassInterface(ClassInterfaceType.AutoDual)]
 public class LocalFiles {
  string folder;
@@ -20,9 +20,9 @@ public class LocalFiles {
   folder=Path.Combine(root,"Data");backups=Path.Combine(root,"Backups");
   Directory.CreateDirectory(folder);Directory.CreateDirectory(backups);
   string marker=Path.Combine(root,"version.txt");
-  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.5.3"){
+  if(!File.Exists(marker)||File.ReadAllText(marker)!="1.5.5"){
    if(File.Exists(PathOf("tasks"))||Directory.GetFiles(folder,"tasks-report-*.json").Length>0)Snapshot("upgrade");
-   File.WriteAllText(marker,"1.5.3");
+   File.WriteAllText(marker,"1.5.5");
   }
   daily();
  }
@@ -180,7 +180,7 @@ class Desktop:Form {
     try{
      System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
      var request=(System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/fengtian9311/Fangcun/releases/latest");
-     request.UserAgent="Fangcun/1.5.3";
+     request.UserAgent="Fangcun/1.5.5";
      request.Timeout=12000;
      using(var timeout=new System.Threading.CancellationTokenSource(15000))
      using(timeout.Token.Register(request.Abort))
