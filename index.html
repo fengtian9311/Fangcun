@@ -133,7 +133,12 @@ form .clearDate:hover{background:#dae6f5}
 </style>
 <div id="menu" hidden></div><div id="toast" role="status" hidden></div>
 <dialog id="hub"><div class="row"><strong id="hubName"></strong><button class="push" onclick="this.closest('dialog').close()">关闭</button></div><input type="search" id="filter"><div id="hubBody"></div></dialog>
-<dialog id="quick"><form id="quickForm"><div class="row"><strong>快速添加</strong><small class="push">回车保存 · Esc 取消</small></div><input id="quickTitle" required maxlength="120" placeholder="输入任务名称"><label>所属象限<select id="quickQ"></select></label><label>任务类型<select id="quickKind"><option value="normal">普通任务</option><option value="long">长期任务 · 无截止时间，不计入完成率</option></select></label><div class="dateField"><div><label for="quickDue">截止时间（清空即未排期）</label><button type="button" class="clearDate" data-clear="quickDue" aria-label="清空截止时间">清空</button></div><input type="datetime-local" id="quickDue"></div><button class="primary">添加任务</button></form></dialog>
+<style>
+#quickForm{min-width:0;grid-template-columns:minmax(0,1fr)}
+#messageHint{background:#eef4fb;border-radius:9px;padding:9px 12px;margin-top:-6px;color:#34527e;font-size:13px}
+#messageHint button{font-size:12px;color:#506988;padding:3px 5px}
+#messageHint small{display:block;color:#62758e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+</style><dialog id="quick"><form id="quickForm"><div class="row"><strong>快速添加</strong><small class="push">回车保存 · Esc 取消</small></div><input id="quickTitle" required maxlength="120" placeholder="输入名称或粘贴消息，如下周三下午述职" aria-label="任务名称或粘贴消息"><div id="messageHint" hidden aria-live="polite"><div class="row"><b id="messageSummary"></b><button type="button" id="undoMessage" class="push">撤销识别</button></div><small>原文存入备注 · <span id="messageSource"></span></small></div><label>所属象限<select id="quickQ"></select></label><label>任务类型<select id="quickKind"><option value="normal">普通任务</option><option value="long">长期任务 · 无截止时间，不计入完成率</option></select></label><div class="dateField"><div><label for="quickDue">截止时间（清空即未排期）</label><button type="button" class="clearDate" data-clear="quickDue" aria-label="清空截止时间">清空</button></div><input type="datetime-local" id="quickDue"></div><button class="primary">添加任务</button></form></dialog>
 <style>
 #more{position:relative;font-size:13px;font-weight:500;color:#465978}
 #more summary{cursor:pointer;list-style:none;padding:5px 9px;border-radius:7px}
@@ -913,7 +918,126 @@ function setTaskType(id,isLong){
  date.disabled=isLong
 }
 for(const id of ['taskKind','quickKind'])$(id).onchange=()=>setTaskType(id,$(id).value==='long')
+function parseMessage(raw,today=day(0)){
+ const text=raw.trim().replace(/\s+/g,' ').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248))
+ const dates=[...text.matchAll(/大后天|后天|明天|今天|今晚|明早|明晚|(?:下下|下|本|这)?(?:周|星期|礼拜)[一二三四五六日天1-7]|(?<!\d)(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]?|(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/g)]
+ const times=[...text.matchAll(/(?<!\d)(\d{1,2})[:：](\d{2})(?!\d)|(\d{1,2}|[一二两三四五六七八九十]{1,3})[点时](半|一刻|三刻|\d{1,2}分?)?(?!钟头|间|候|左右以|分之|小时)/g)]
+ const periods=[...text.matchAll(/上午|早上|下午|中午|晚上|傍晚|凌晨/g)]
+ if(dates.length>1||times.length>1||periods.length>1)return null
+ const d=dates[0],clock=times[0],p=periods[0]
+ if(!d&&!clock&&!p)return null
+ let date=today
+ const days={今天:0,今晚:0,明天:1,明早:1,明晚:1,后天:2,大后天:3}
+ if(d){
+  const token=d[0]
+  if(token in days)date=shiftDate(today,days[token])
+  else if(/周|星期|礼拜/.test(token)){
+   const last=token.at(-1)
+   const weekday=Number(last)||'一二三四五六日'.indexOf(last.replace('天','日'))+1
+   const offset=token.startsWith('下下')?14:token.startsWith('下')?7:0
+   date=shiftDate(monday(today),weekday-1+offset)
+   if(!/^[下本这]/.test(token)&&date<today)date=shiftDate(date,7)
+  }else{
+   const y=d[1]||d[4],md=[d[2]||d[5],d[3]||d[6]].map(n=>n.padStart(2,'0')).join('-')
+   date=(y||today.slice(0,4))+'-'+md
+   if(!y&&date<today)date=(+today.slice(0,4)+1)+'-'+md
+   if(!Number.isFinite(Date.parse(date))||shiftDate(date,0)!==date)return null
+  }
+ }
+ const period=p?.[0]||({明早:'早上',今晚:'晚上',明晚:'晚上'}[d?.[0]])
+ const defaults={上午:9,早上:9,下午:14,中午:12,晚上:19,傍晚:18,凌晨:1}
+ let h=defaults[period]??18,m=0
+ if(clock){
+  const n=(clock[1]||clock[3]).replace('两','二')
+  const digit=x=>'零一二三四五六七八九'.indexOf(x)
+  if(/^\d+$/.test(n))h=Number(n)
+  else if(/^一?十[一二三四五六七八九]?$/.test(n))h=10+digit(n.split('十')[1])
+  else h=digit(n)
+  const part=clock[2]||clock[4]||'0'
+  m=({半:30,一刻:15,三刻:45})[part]??parseInt(part,10)
+  if(h<0||h>23||m>59)return null
+  if(['下午','晚上','傍晚'].includes(period)&&h<12)h+=12
+  if(period==='中午'&&h>0&&h<6)h+=12
+  if(period==='凌晨'&&h===12)h=0
+ }
+ const hhmm=[h,m].map(x=>String(x).padStart(2,'0')).join(':')
+ const parts=[d,p,clock].filter(Boolean).sort((a,b)=>b.index-a.index)
+ let title=text
+ for(const part of parts)title=title.slice(0,part.index)+title.slice(part.index+part[0].length)
+ title=title.replace(/\s+/g,' ').replace(/^[\s，,。:：、]+|[\s，,。:：、]+$/g,'').replace(/^(?:请于|请在|定于|安排在|于|在)?\s*前(?=提交|完成|发送|汇报)/,'').trim()
+ if(!title)title=text
+ return {title,due:date+'T'+hhmm,assumed:!clock}
+}
+let pastedNote='',previousDue='',addedNote='',autoDue=''
+function removePastedNote(){
+ const note=$('note')
+ if(addedNote&&note.value.endsWith(addedNote))note.value=note.value.slice(0,-addedNote.length)
+ addedNote=''
+}
+function resetMessage(){
+ addedNote=autoDue=pastedNote=''
+ $('undoMessage').hidden=false
+ $('messageHint').hidden=true
+}
+function pasteTask(raw,fromBoard=false,full=false){
+ const input=$(full?'title':'quickTitle'),due=$(full?'due':'quickDue')
+ const parsed=due.disabled?null:parseMessage(raw)
+ if(full)removePastedNote()
+ if(autoDue&&due.value===autoDue)due.value=previousDue
+ input.after($('messageHint'))
+ const title=parsed?.title||raw.trim().replace(/\s+/g,' ')
+ resetMessage()
+ previousDue=due.value
+ input.value=Array.from(title).slice(0,120).join('')
+ if(parsed)due.value=autoDue=parsed.due
+ else if(fromBoard)due.value=''
+ if(parsed||input.value!==raw.trim()||fromBoard){
+  pastedNote=raw.trim().replace(/\r\n?/g,'\n')
+  if(full){
+   const note=$('note')
+   if(note.value.trim()!==pastedNote){
+    addedNote=(note.value?'\n\n':'')+pastedNote
+    note.value+=addedNote
+   }
+  }
+  $('messageHint').hidden=false
+  $('messageSource').textContent=pastedNote
+  $('messageSource').title=pastedNote
+  $('messageSummary').textContent=parsed?parsed.due.slice(0,10)+' 周'+'日一二三四五六'[new Date(parsed.due).getDay()]+' · '+(parsed.assumed?'默认 ':'')+parsed.due.slice(11):due.disabled?'长期任务 · 无截止时间':due.value?'请确认截止时间':'未识别到唯一时间 · 暂不排期'
+ }
+}
+document.addEventListener('paste',e=>{
+ if(e.defaultPrevented)return
+ const input=e.target,inQuick=input===$('quickTitle')
+ const full=input===$('title')&&$('dialog').open&&current?.id==null
+ if(inQuick||full){
+  if(input.value&&(input.selectionStart!==0||input.selectionEnd!==input.value.length))return
+ }else if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]')||$('filters').open||$('more').open)return
+ const raw=e.clipboardData?.getData('text/plain')
+ if(!raw?.trim())return
+ e.preventDefault()
+ const fromBoard=!inQuick&&!full
+ if(fromBoard)quick(0)
+ pasteTask(raw,fromBoard,full)
+})
+$('undoMessage').onclick=()=>{
+ const full=$('dialog').open,input=$(full?'title':'quickTitle')
+ input.value=pastedNote.replace(/\s+/g,' ').slice(0,120)
+ $(full?'due':'quickDue').value=previousDue
+ if(pastedNote.length<=120){if(full)removePastedNote();resetMessage()}
+ else{$('messageSummary').textContent='长消息原文保留在备注';$('undoMessage').hidden=true}
+ input.focus()
+}
+for(const id of ['quickDue','due'])$(id).addEventListener('input',()=>{
+ autoDue=''
+ if(pastedNote)$('messageSummary').textContent='已修改截止时间'
+})
+for(const id of ['quickKind','taskKind'])$(id).addEventListener('change',()=>{
+ if(pastedNote)$('messageSummary').textContent=$(id).value==='long'?'长期任务 · 无截止时间':'请确认截止时间'
+})
+
 function quick(q,title=''){
+ resetMessage()
  setTaskType('quickKind',mode==='long')
  const box=$('quick');$('quickQ').value=q;$('quickTitle').value=title;$('quickDue').value=defaultDue()
  box.showModal();$('quickTitle').focus()
@@ -922,7 +1046,7 @@ $('quickForm').onsubmit=e=>{
  e.preventDefault()
  const title=$('quickTitle').value.trim();if(!title)return
  const t=fresh(title,+$('quickQ').value);t.long=$('quickKind').value==='long';t.due=t.long?'':$('quickDue').value
- tasks.unshift(t);$('quick').close();reveal(t)
+ t.note=pastedNote;tasks.unshift(t);$('quick').close();reveal(t)
 }
 function duplicate(t){
  const item={...structuredClone(t),id:uid(),related:[],title:t.title+'（副本）',...creationTimes(),state:0,done:false,logs:[],pin:false,subs:t.subs.map(([name])=>[name,false])}
@@ -1088,7 +1212,7 @@ function paintHub(){
    row(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'  '+h.slice(0,2)+':'+h.slice(2,4)+':'+h.slice(4,6),kinds[kind]+'备份',button('恢复',()=>{if(confirm('用此备份替换当前任务和周感悟？恢复前会自动备份现有数据。'))restoreData(id)}))
   }
  }else{
-  row('方寸 v1.5.5 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
+  row('方寸 v1.5.7 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
   const status=document.createElement('div');status.id='updateStatus';status.textContent='正在查询 GitHub 最新正式版…';area.append(status)
   chrome.webview.postMessage('updates')
  }
@@ -1102,7 +1226,7 @@ const releases='https://github.com/fengtian9311/Fangcun/releases'
 function updateStatus(data){
  const panel=$('updateStatus');if(!panel)return
  const v=data.version.replace(/^v/,'').split('.').map(Number)
- const diff=v.map((x,i)=>x-[1,5,5][i]).find(n=>n!==0)
+ const diff=v.map((x,i)=>x-[1,5,7][i]).find(n=>n!==0)
  panel.textContent=data.error||(diff>0?'发现新版 '+data.version:'当前无需更新。GitHub 最新正式版为 '+data.version)
  if(!data.error&&diff>0)panel.append(button('前往下载',()=>launch(releases+'/tag/'+data.version),'primary'))
 }
@@ -1150,6 +1274,8 @@ function syncSubtaskPhase(){
 }
 $('subs').addEventListener('input',syncSubtaskPhase)
 function edit(t){
+ resetMessage()
+ $('title').placeholder=t.id==null?'输入名称或粘贴消息，如下周三下午述职':'任务名称'
  phaseEdited=false
  for(const [id,count] of [['subFold',t.subs?.length],['filesFold',t.links?.length],['logFold',t.logs?.length]]){
   $(id).open=false;$(id+'Count').textContent=count||''
