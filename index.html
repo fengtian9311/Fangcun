@@ -330,6 +330,103 @@ main #report{height:max(370px,calc(100dvh - 102px));border-color:#e8ebf0;gap:12p
 #weekPicker [aria-current=true]{background:#e3edfc;color:#244f8c;font-weight:600}
 #weekPicker .todayCell{background:#395785;color:white;border-radius:50%;line-height:26px;width:26px;justify-self:center}
 </style>
+<style>dialog{border-radius:15px;padding:20px 22px;box-shadow:0 16px 54px #1c304726;border:1px solid #dfe6ef}
+dialog::backdrop{background:#172e513d}
+dialog strong:first-child:not(.resultRow strong){font-size:15px}
+dialog button,.primary,#toolsRow button{border-radius:7px}
+dialog button.primary{background:#344f7d;color:white;padding:8px 16px}
+dialog button.primary:hover{background:#28436e}
+dialog input:not([type=checkbox]),dialog textarea,dialog select{border-color:#dce3ed;border-radius:7px;min-width:0}
+dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid #9bb7dc;outline-offset:0}
+#dialog{width:min(560px,96vw);padding:17px 20px}
+#editor{gap:9px}
+#editor #title,#quickTitle{font-weight:600;font-size:15px}
+#editor #title::placeholder,#quickTitle::placeholder{font-weight:400;font-size:14px}
+#editor label,#editor .dateField label{font-size:12px;color:#556883;gap:4px}
+#editor :is(input:not([type=checkbox]),select,textarea){font-size:13px;color:#223453;padding:6px 8px}
+#editor #note{height:50px;resize:vertical}
+#editor #dates:empty{display:none}
+#editor .actions{bottom:-17px;padding:10px 0 0}
+#editor .actions #remove,#menu button.danger{color:#b54c46}
+#toolsRow{background:#f2f5f9;padding:3px;border-radius:9px;gap:3px}
+#toolsRow button{flex:1 0 auto;background:none;padding:5px;color:#56677e;font-size:12px}
+#toolsRow button:is([aria-expanded=true],:hover){background:white;color:#2d4d7e;box-shadow:0 1px 4px #1e35541a;font-weight:600}
+#dialog #editor .fold[open]{border:none;padding:0}
+@media(min-width:780px){
+ #dialog:has(.fold[open]){width:min(940px,97vw)}
+ #editor:has(.fold[open]){grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:20px}
+ #editor:has(.fold[open])>*{grid-column:1}
+ #editor:has(.fold[open])>:is(:first-child,.actions){grid-column:1/-1}
+ #editor:has(.fold[open]) #toolsRow{grid-column:2;grid-row:2;align-self:start}
+ #editor:has(.fold[open]) .fold[open]{grid-column:2;grid-row:3/span 6;align-self:stretch;position:relative;min-width:0}
+ #editor:has(.fold[open]) .fold[open]>div{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;padding:0 4px}
+ #editor #matches,#editor #selectedTasks,#editor #journal,#editor #links,#editor #subs{max-height:none;overflow:visible}
+}
+@media(max-height:650px){
+ #dialog{padding:12px 18px;max-height:97vh}
+ #editor{gap:6px}
+ #editor #note{height:38px}
+ #editor .actions{bottom:-12px;padding-top:6px}
+ #editor #messageHint{margin:0;padding:5px 10px}
+ #editor :is(input:not([type=checkbox]),select,textarea){padding:5px 6px}
+}
+#board article{padding:6px 9px;gap:1px 6px}
+#board article .meta{gap:6px}
+#board article .cardExtras{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;margin:2px 0 0 22px;min-width:0}
+#board .cardExtras :is(.groupChips,.fileLinks){flex:0 1 auto;max-width:100%;margin:0;gap:3px}
+#board .cardExtras .chip,#board .cardExtras .fileLink{font-size:11.5px;padding:0 4px;line-height:18px;background:#f3f6fb}
+#board .cardExtras .fileLink{max-width:min(200px,100%)}
+#board .child{font-size:12px;line-height:19px}
+#board .children{margin-top:2px}
+#menu button.danger{border-top:1px solid #e6eaf0;border-radius:0;margin-top:4px}
+#menu button.danger:hover{background:#fff2ef}
+#hubBody .resultRow>div strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#hubBody .resultRow small{color:#74849b}
+#filters #filterPanel{left:auto!important;right:0}
+#filters summary.filtered{max-width:114px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reportList{grid-template-columns:minmax(0,1fr);overflow:auto;min-height:70px;scrollbar-width:thin;flex:0 1 auto}
+#reportList summary{padding:7px 0}
+#reportList details ul{max-height:none;overflow:visible}
+#reportList details{min-width:0}
+#report #results{min-height:50px}
+#report label{flex:1 0 91px}
+#report>.row:last-child{flex-shrink:0}
+#report #copyReport{color:#2f4e79;background:#eaf1fb}
+@media(max-height:650px){
+ main #report{gap:8px;padding:11px}
+ #reportList summary{padding:5px 0}
+ #report label{flex-basis:80px;gap:4px}
+}
+@media(min-width:740px){
+ #monthView .monthBody{grid-template-columns:1.07fr 1fr;gap:16px}
+ #monthView .monthBody>div+div{border-left:1px solid #e6ecf4;padding-left:15px}
+ #agenda{max-height:min(52vh,390px);scrollbar-width:thin}
+}
+@media(max-height:650px){
+ #monthView{padding:14px 17px}
+ #monthView .dayCell{height:35px;gap:2px;padding:2px 0}
+ #monthGrid{gap:3px}
+ #monthView .legend{margin:6px 0}
+}
+@media(max-width:740px){#filters #filterPanel{right:-55px}}
+#reportList summary::after{width:14px;text-align:center;flex:none;line-height:14px;margin-left:3px}
+#reportList{overflow-x:hidden;display:block;flex:0 1 auto;min-height:0}
+#reportList:empty{display:none}
+#reportList summary{padding-right:2px}
+#reportList details{overflow-wrap:anywhere}
+#report label{flex:1 0 86px}
+@media(max-height:650px){
+ #report label{flex:1 0 76px}
+ #reportList summary{padding:4px 0}
+ #reportList{min-height:100px}
+ main #report{gap:7px}
+ #report #stats progress{margin:5px 0}
+}
+#hubBody .resultRow>div strong{white-space:nowrap;max-width:100%}
+#hubBody .resultRow>div{overflow:hidden}
+#hubBody .resultRow button{flex-shrink:0}
+#hubBody .resultRow .hitTitle{flex-shrink:1}
+</style>
 <header><div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64" style="width:26px;height:26px;stroke:none;fill:white"><defs><linearGradient id="indigo" x2="1" y2="1"><stop stop-color="#39488e"/><stop offset="1" stop-color="#172044"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#indigo)"/><rect x="12" y="12" width="18" height="18" rx="5"/><rect x="34" y="12" width="18" height="18" rx="5"/><rect x="12" y="34" width="18" height="18" rx="5"/><rect x="34" y="34" width="18" height="18" rx="5" fill="#63e6c2"/><path d="M38 43l4 4 6-8" stroke="#162147" fill="none" stroke-width="3"/></svg>方寸</div>
 <div class="week"><button id="prev" aria-label="上一周" title="上一周">‹</button><button id="chooseWeek" title="选择周" aria-expanded="false" aria-controls="weekPicker"><strong id="range"></strong></button>
 <div id="weekPicker" role="group" aria-label="选择周" hidden>
@@ -367,7 +464,7 @@ main #report{height:max(370px,calc(100dvh - 102px));border-color:#e8ebf0;gap:12p
 <div id="toolsRow"></div><details class="fold" id="subFold"><summary>子任务<small id="subFoldCount"></small></summary><div><div class="row"><button type="button" class="push" id="plus">＋ 添加子任务</button></div><div id="subs"></div></div>
 </details><details class="fold" id="filesFold"><summary>成果链接<small id="filesFoldCount"></small></summary><div class="assets"><div class="row"><button type="button" class="push" id="pickFiles">＋ 文件</button><button type="button" id="pickFolder">＋ 文件夹</button></div>
 <div id="links"></div><div class="row" style="margin-top:6px"><input id="address" placeholder="粘贴网址或本地路径，按回车添加"><button type="button" id="addLink">添加</button></div><small id="assetError" role="status"></small></div>
-</details><details class="fold" id="logFold"><summary>工作进展<small id="logFoldCount"></small></summary><div id="progressArea"><textarea rows="2" id="logText" placeholder="记录最新进展，保存任务时自动记入时间线"></textarea><div class="row"><select id="logPath"><option value="">关联成果（可选）</option></select><button type="button" id="record" class="minor">＋ 记一条</button></div><div id="journal"></div></div></details><details id="relations" class="fold"><summary>关联任务<span id="relationCount"></span> · 颜色标记</summary><div class="row"><label>所属项目<input id="project" maxlength="60" list="projects" placeholder="输入或选择项目名"></label><datalist id="projects"></datalist><div><small>颜色标记</small><div id="palette" style="margin:9px 3px"></div></div></div><div id="selectedTasks"></div><small>关联任务 · 保存后双向生效</small><input type="search" id="relatedSearch" placeholder="搜索任务名、项目、象限或日期"><div id="matches"></div></details>
+</details><details class="fold" id="logFold"><summary>工作进展<small id="logFoldCount"></small></summary><div id="progressArea"><textarea rows="2" id="logText" placeholder="记录最新进展，保存任务时自动记入时间线"></textarea><div class="row"><select id="logPath"><option value="">关联成果（可选）</option></select><button type="button" id="record" class="minor">＋ 记一条</button></div><div id="journal"></div></div></details><details id="relations" class="fold"><summary>关联任务<span id="relationCount"></span> · 颜色标记</summary><div><div class="row"><label>所属项目<input id="project" maxlength="60" list="projects" placeholder="输入或选择项目名"></label><datalist id="projects"></datalist><div><small>颜色标记</small><div id="palette" style="margin:9px 3px"></div></div></div><div id="selectedTasks"></div><small>关联任务 · 保存后双向生效</small><input type="search" id="relatedSearch" placeholder="搜索任务名、项目、象限或日期"><div id="matches"></div></div></details>
 <div class="row actions"><button type="button" id="remove">删除</button><button type="button" class="push" onclick="document.getElementById('dialog').close()">取消</button><button class="primary">保存任务</button></div></form></dialog>
 
 <script>
@@ -521,7 +618,7 @@ function scopeTasks(){
  }
  if(mode!=='week')labels.push(ranges[mode][1])
  for(const id of filterFields)if($(id).value)labels.push($(id).selectedOptions[0].textContent)
- $('scopeLabel').textContent='筛选'+(labels.length?' '+labels.length:'')+' ▾'
+ $('scopeLabel').textContent=(labels.length?labels[0]+(labels.length>1?' +'+(labels.length-1):''):'筛选')+' ▾'
  $('scopeLabel').classList.toggle('filtered',labels.length>0)
  $('scopeLabel').title=labels.join(' · ')||'筛选任务'
  $('resetFilter').disabled=!labels.length
@@ -605,6 +702,8 @@ if(t.subs.length){
  }
  a.append(group)
 }
+const strips=a.querySelectorAll('.groupChips,.fileLinks')
+if(strips.length){const extras=document.createElement('div');extras.className='cardExtras';extras.append(...strips);a.insertBefore(extras,a.querySelector('.children'))}
 box.append(a)
 });box.scrollTop=offsets[q]||0});refreshTimers();updateReport()}
 function sub([text,done]=['',false]){let r=document.createElement('div');r.className='row';r.innerHTML='<input type="checkbox"><input placeholder="子任务名称"><button type="button">×</button>';r.children[0].checked=done;r.children[1].value=text;r.lastChild.onclick=()=>{r.remove();syncSubtaskPhase()};$('subs').append(r);return r.children[1]}
@@ -1067,7 +1166,7 @@ function menu(t,e){
  option('移动到…',()=>{pane.replaceChildren();for(let q=0;q<4;q++)if(q!==t.q)option(names[q],()=>{t.q=q;save()});pane.hidden=false})
  option('颜色标记',()=>{const box=document.createElement('div');box.className='palette';swatches(box,t.color||0,i=>{t.color=i;pane.hidden=true;save()});pane.replaceChildren(box);pane.hidden=false})
  option('关联任务',()=>{edit(t);$('relations').open=true;$('relatedSearch').focus()})
- option('删除',()=>removeTask(t))
+ option('删除',()=>removeTask(t));pane.lastChild.classList.add('danger')
  pane.hidden=false;pane.style.left=Math.max(0,Math.min(e.clientX,innerWidth-pane.offsetWidth-8))+'px'
  pane.style.top=Math.max(0,Math.min(e.clientY,innerHeight-pane.offsetHeight-8))+'px'
 }
@@ -1192,7 +1291,7 @@ function paintHub(){
  const row=(title,detail,...buttons)=>{
   const line=document.createElement('div');line.className='resultRow'
   const info=document.createElement('div'),strong=document.createElement('strong'),hint=document.createElement('small')
-  strong.textContent=title;hint.textContent=detail;info.append(strong,hint);line.append(info,...buttons);area.append(line)
+  strong.title=title;strong.textContent=hubMode==='library'&&/^https?:/i.test(title)&&title.length>48?title.slice(0,44)+'…':hubMode==='library'?resultName({path:title,kind:/^https?:/i.test(title)?'网址':'文件'}):title;hint.textContent=detail;info.append(strong,hint);line.append(info,...buttons);area.append(line)
  }
  if(hubMode==='history'){searchGroups(area,filter)}else if(hubMode==='library'){
   for(const t of tasks){
@@ -1212,7 +1311,7 @@ function paintHub(){
    row(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'  '+h.slice(0,2)+':'+h.slice(2,4)+':'+h.slice(4,6),kinds[kind]+'备份',button('恢复',()=>{if(confirm('用此备份替换当前任务和周感悟？恢复前会自动备份现有数据。'))restoreData(id)}))
   }
  }else{
-  row('方寸 v1.5.7 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
+  row('方寸 v1.6.0 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
   const status=document.createElement('div');status.id='updateStatus';status.textContent='正在查询 GitHub 最新正式版…';area.append(status)
   chrome.webview.postMessage('updates')
  }
@@ -1226,7 +1325,7 @@ const releases='https://github.com/fengtian9311/Fangcun/releases'
 function updateStatus(data){
  const panel=$('updateStatus');if(!panel)return
  const v=data.version.replace(/^v/,'').split('.').map(Number)
- const diff=v.map((x,i)=>x-[1,5,7][i]).find(n=>n!==0)
+ const diff=v.map((x,i)=>x-[1,6,0][i]).find(n=>n!==0)
  panel.textContent=data.error||(diff>0?'发现新版 '+data.version:'当前无需更新。GitHub 最新正式版为 '+data.version)
  if(!data.error&&diff>0)panel.append(button('前往下载',()=>launch(releases+'/tag/'+data.version),'primary'))
 }
@@ -1260,7 +1359,7 @@ for(const [id,name] of Object.entries(panes)){
   const active=pane.open
   for(const key in panes)$(key).open=false
   pane.open=!active;syncPanes()
-  if(pane.open)b.scrollIntoView({block:'nearest'})
+  if(pane.open&&innerWidth<780)b.scrollIntoView({block:'start'})
  })
  b.id=id+'Button';b.setAttribute('aria-controls',id)
  $('toolsRow').append(b);pane.addEventListener('toggle',syncPanes)
