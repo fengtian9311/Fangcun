@@ -161,7 +161,7 @@ form .clearDate:hover{background:#dae6f5}
 #matches,#selectedTasks{max-height:130px;overflow:auto;font-size:12px;color:#465e7d}
 #relatedSearch{margin:6px 0}
 .groupChips{display:flex;gap:5px;grid-column:2/-1;min-width:0;margin:3px 0}
-.chip{font-size:12px;color:#4a5578;background:#f1f3fa;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+.chip{font-size:12px;color:#4a5578;background:#f1f3fa;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .chip:hover{background:#dfe6f6}
 #overview{width:min(650px,94vw)}
 #overviewTitle{overflow-wrap:anywhere}
@@ -376,6 +376,17 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{outline:2px solid #
 #board .cardExtras :is(.groupChips,.fileLinks){flex:0 1 auto;max-width:100%;margin:0;gap:3px}
 #board .cardExtras .chip,#board .cardExtras .fileLink{font-size:11.5px;padding:0 4px;line-height:18px;background:#f3f6fb}
 #board .cardExtras .fileLink{max-width:min(200px,100%)}
+#board .cardExtras .groupChips{flex-wrap:wrap;align-items:center}
+#board .cardExtras .relationChip{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;padding:1px 6px;font-size:12px}
+#board .relationChip svg{width:13px;height:13px;flex:none;stroke-width:2}
+#board .relationChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .relationChip small{flex:none;font-size:11px;color:inherit}
+#board .cardExtras .relationChip.marked{background:color-mix(in srgb,var(--mark) 14%,white);color:color-mix(in srgb,var(--mark) 68%,#172943)}
+#board .cardExtras .relationChip:hover{filter:brightness(.95)}
+#relations .relationName{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+#relations .relationName small{display:block;font-size:11px;color:#64748b}
+#relations .relationName.marked{border-left:3px solid var(--mark);padding-left:8px;border-radius:3px;margin:3px 0}
+#selectedTasks .row{display:grid;grid-template-columns:minmax(0,1fr) auto}
 #board .child{font-size:12px;line-height:19px}
 #board .children{margin-top:2px}
 #menu button.danger{border-top:1px solid #e6eaf0;border-radius:0;margin-top:4px}
@@ -657,6 +668,7 @@ function refreshTimers(){
 setInterval(refreshTimers,1000)
 document.addEventListener('visibilitychange',refreshTimers)
 function render(){
+ const tasksById=new Map(tasks.map(t=>[t.id,t]))
 timers=[]
 displayDay=day(0)
 const offsets=Array.from($('board').children,s=>s.lastChild.scrollTop)
@@ -687,7 +699,7 @@ if(d&&!t.done){
  timers.push([node,new Date(t.due).getTime()])
  a.className='timed'
 }
-decorate(a,t);if(t.links?.length)showResults(a,t.links)
+decorate(a,t,tasksById);if(t.links?.length)showResults(a,t.links)
 addMeta(a,t);a.onclick=()=>edit(t);a.onkeydown=e=>{if(e.key==='Enter'&&e.target===a)edit(t)};a.firstChild.onclick=e=>{e.stopPropagation();changeState(t,t.done?t.resume||0:3);save()};a.children[1].title=t.title
 if(t.subs.length){
  const group=document.createElement('div')
@@ -854,20 +866,26 @@ function selectRelated(t){
  selectColor(t.color||0)
  paintRelations()
 }
+function markRelation(el,t){
+ if(hue(t)){el.style.setProperty('--mark',hue(t));el.classList.add('marked')}
+ return el
+}
 function paintRelations(){
  const box=$('selectedTasks'),hits=$('matches'),q=$('relatedSearch').value.trim().toLowerCase()
  box.replaceChildren();hits.replaceChildren()
  $('relationCount').textContent=connections.size?' · '+connections.size:''
  for(const t of tasks){
   if(t===current)continue
-  const label=t.title+'  ·  '+(t.project||names[t.q])+'  ·  '+states[stateOf(t)]+(t.due?'  '+t.due.slice(0,10):'')
+  const detail=(t.project||names[t.q])+'  ·  '+states[stateOf(t)]+(t.due?'  '+t.due.slice(0,10):'')
+  const label=t.title+' · '+detail
+  const relation=el=>{const hint=document.createElement('small');hint.textContent=detail;el.append(hint);el.title=label;return markRelation(el,t)}
   if(connections.has(t.id)){
    const r=document.createElement('div');r.className='row'
-   const title=document.createElement('span');title.className='relationName';title.textContent=label;title.title=label
+   const title=document.createElement('span');title.className='relationName';title.textContent=t.title;relation(title)
 
    r.append(title,button('解除',()=>{connections.delete(t.id);paintRelations()},'minor'));box.append(r)
   }else if(label.toLowerCase().includes(q)){
-   hits.append(button('＋ '+label,()=>{connections.add(t.id);$('relatedSearch').value='';paintRelations()},'relationName'))
+   hits.append(relation(button('＋ '+t.title,()=>{connections.add(t.id);$('relatedSearch').value='';paintRelations()},'relationName')))
   }
  }
  if(!hits.children.length)hits.textContent=q?'没有匹配的任务':'暂无其他可关联的任务'
@@ -905,13 +923,22 @@ function showGroup(t,project){
  $('overviewBody').replaceChildren(...group.map(x=>taskRow(x,[states[stateOf(x)],names[x.q],x.long?'长期':x.due?.slice(0,10)||'未排期'].join(' · '))))
  $('overview').showModal()
 }
-function decorate(card,t){
+function decorate(card,t,tasksById){
  if(hue(t)){card.style.borderLeft='4px solid '+hue(t);card.title=palette[t.color][0]}
  if(!t.project&&!t.related?.length)return
  const group=document.createElement('div');group.className='groupChips'
  if(t.project)group.append(button(t.project,e=>{e.stopPropagation();showGroup(t,true)},'chip'))
- if(t.related?.length)group.append(button('关联 '+t.related.length,e=>{e.stopPropagation();showGroup(t,false)},'chip'))
- card.append(group)
+ const titles=(t.related||[]).map(id=>tasksById.get(id)?.title).filter(Boolean)
+ if(titles.length){
+  const chip=markRelation(button('',e=>{e.stopPropagation();showGroup(t,false)},'chip relationChip'),t)
+  chip.innerHTML=icon('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2')
+  const label=document.createElement('span')
+  label.textContent=titles.slice(0,2).join(' · ');chip.append(label)
+  if(titles.length>2){const more=document.createElement('small');more.textContent='+'+(titles.length-2);chip.append(more)}
+  chip.title=titles.join('\n');chip.setAttribute('aria-label','关联任务 '+titles.join('、'))
+  group.append(chip)
+ }
+ if(group.childElementCount)card.append(group)
 }
 let focusDate=day(0)
 const eventTypes=['新建','进展','成果','完成','截止']
@@ -1311,7 +1338,7 @@ function paintHub(){
    row(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)+'  '+h.slice(0,2)+':'+h.slice(2,4)+':'+h.slice(4,6),kinds[kind]+'备份',button('恢复',()=>{if(confirm('用此备份替换当前任务和周感悟？恢复前会自动备份现有数据。'))restoreData(id)}))
   }
  }else{
-  row('方寸 v1.6.0 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
+  row('方寸 v1.6.2 · Windows x64','仅访问公开发布页，不发送任务数据。',button('发布页',()=>launch(releases)))
   const status=document.createElement('div');status.id='updateStatus';status.textContent='正在查询 GitHub 最新正式版…';area.append(status)
   chrome.webview.postMessage('updates')
  }
@@ -1325,7 +1352,7 @@ const releases='https://github.com/fengtian9311/Fangcun/releases'
 function updateStatus(data){
  const panel=$('updateStatus');if(!panel)return
  const v=data.version.replace(/^v/,'').split('.').map(Number)
- const diff=v.map((x,i)=>x-[1,6,0][i]).find(n=>n!==0)
+ const diff=v.map((x,i)=>x-[1,6,2][i]).find(n=>n!==0)
  panel.textContent=data.error||(diff>0?'发现新版 '+data.version:'当前无需更新。GitHub 最新正式版为 '+data.version)
  if(!data.error&&diff>0)panel.append(button('前往下载',()=>launch(releases+'/tag/'+data.version),'primary'))
 }
